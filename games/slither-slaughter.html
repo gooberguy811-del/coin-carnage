@@ -151,11 +151,12 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-3);border:2p
 #touch{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:space-between;align-items:flex-end;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));pointer-events:none}
 #joy{pointer-events:auto;width:130px;height:130px;border-radius:50%;border:3px solid var(--shadow);background:rgba(34,27,49,.7);box-shadow:3px 3px 0 var(--shadow);position:relative;touch-action:none}
 #joy i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:var(--ink);border:3px solid var(--shadow);opacity:.85}
-.tpad{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}
+.tpad{display:grid;grid-template-columns:repeat(2,auto);gap:8px;align-items:end;justify-items:end;pointer-events:auto}
 .tb{font-family:var(--display);font-size:11px;color:var(--ink);width:72px;height:72px;border:3px solid var(--shadow);background:rgba(34,27,49,.82);box-shadow:inset -3px -3px 0 rgba(0,0,0,.4),3px 3px 0 var(--shadow);touch-action:none;-webkit-user-select:none;user-select:none}
 .tb.on{background:var(--ink);color:#120e1a}
 .tb.dash{width:86px;height:86px;background:rgba(224,25,63,.85)}
-@media (max-width:420px){#joy{width:116px;height:116px}.tb{width:62px;height:62px}.tb.dash{width:74px;height:74px}}
+.tb.run{background:rgba(76,201,240,.55)}
+@media (max-width:420px){#joy{width:116px;height:116px}.tb{width:60px;height:60px}.tb.dash{width:70px;height:70px}}
 @media (max-width:600px){#feed{max-width:calc(100% - 20px)}.fl{font-size:17px}#feed .fl:nth-last-child(n+4){display:none}}
 @media (pointer:coarse){.txt{font-size:16px}}
 
@@ -181,7 +182,7 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-3);border:2p
 
 <div id="touch" hidden>
   <div id="joy" role="group" aria-label="Move: drag in any direction"><i></i></div>
-  <div class="tpad"><button class="tb" data-k="B" id="tbShove">SHOVE</button><button class="tb dash" data-k="A" id="tbDash">DASH</button></div>
+  <div class="tpad"><button class="tb" data-k="C" id="tbGrab">GRAB</button><button class="tb run" data-k="S" id="tbRun">RUN</button><button class="tb" data-k="B" id="tbShove">PUSH</button><button class="tb dash" data-k="A" id="tbDash">DIVE</button></div>
 </div>
 
 <div id="toast" hidden></div>
@@ -231,6 +232,9 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-3);border:2p
       <div class="cfg-row" id="rowTimer"><span class="lbl">Timer before sudden death</span><div class="seg" id="cfgTimer"><button data-v="60">1:00</button><button data-v="90">1:30</button><button data-v="120">2:00</button><button data-v="180">3:00</button><button data-v="300">5:00</button></div></div>
       <div class="cfg-row" id="rowBtimer" hidden><span class="lbl">Runners must survive</span><div class="seg" id="cfgBtimer"><button data-v="45">0:45</button><button data-v="60">1:00</button><button data-v="90">1:30</button><button data-v="120">2:00</button><button data-v="180">3:00</button></div></div>
       <div class="cfg-row"><span class="lbl">Snakes</span><div class="seg" id="cfgDiff"><button data-v="chill">Chill</button><button data-v="normal">Normal</button><button data-v="chaos">Chaos</button></div></div>
+      <div class="cfg-row"><span class="lbl">Gang up (grab and throw people)</span><div class="seg" id="cfgGang"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+      <div class="cfg-row"><span class="lbl">Snake senses (how far away they notice you)</span><div class="seg" id="cfgSense"><button data-v="dozy">Dozy</button><button data-v="normal">Normal</button><button data-v="sharp">Sharp</button></div></div>
+      <div class="cfg-row"><span class="lbl">Obstacles to juke around</span><div class="seg" id="cfgObs"><button data-v="off">None</button><button data-v="some">Some</button><button data-v="lots">Lots</button></div></div>
       <div class="cfg-row"><span class="lbl">Arena</span><div class="seg" id="cfgSize"><button data-v="s">Small</button><button data-v="m">Medium</button><button data-v="l">Large</button></div></div>
     </div>
     <p class="err" id="lobErr" role="alert"></p>
@@ -243,6 +247,7 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-3);border:2p
     <h2>Settings</h2>
     <p class="muted">Changes show up live in the arena behind this panel.</p>
     <div class="set"><span class="lbl">Gore</span><div class="seg" id="sGore"><button data-v="0">Off (confetti)</button><button data-v="1">Messy</button><button data-v="2">Extreme</button></div></div>
+    <div class="set"><span class="lbl">Pixel filter</span><div class="seg" id="sPix"><button data-v="0">Off</button><button data-v="2">Fine</button><button data-v="3">Arcade</button><button data-v="4">Chunky</button></div></div>
     <div class="set"><span class="lbl">Particles</span><div class="seg" id="sParticles"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></div></div>
     <div class="set"><span class="lbl">Screen shake</span><div class="seg" id="sShake"><button data-v="0">Off</button><button data-v="1">Gentle</button><button data-v="2">Full</button></div></div>
     <div class="set"><span class="lbl">Show yourself as</span><div class="seg" id="sHalo"><button data-v="1">Glow + YOU arrow</button><button data-v="0">Just my name</button></div></div>
@@ -266,9 +271,11 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-3);border:2p
     <p>Snakes slither into the arena from the walls. A flashing red <b>warning arrow</b> shows where the next one will burst in. Their heads eat people. Their bodies are walls you can't cross.</p>
     <h3>Staying alive</h3>
     <ul>
-      <li>Touch a snake's head and you're lunch. You burst, the snake gets longer.</li>
-      <li><b>Dash</b> for a quick burst of speed. It has a short cooldown, so save it for close calls.</li>
-      <li><b>Shove</b> knocks anyone in front of you off their feet for a moment. Shove a friend into a snake's mouth and you get the credit.</li>
+      <li>Run into a snake's mouth and you're lunch. You burst, the snake gets longer. If it only clips you from the side, it bites off an <b>arm or leg</b> instead.</li>
+      <li>Lose a leg and you hop (and trip a lot). Lose both and you drag yourself along on your arms. One arm pushes and throws weaker and can't hold anyone for long. No arms: no pushing, no grabbing. No limbs at all: you can't move unless someone carries you.</li>
+      <li><b>Sprint</b> while your stamina bar lasts. <b>Dive</b> for a quick escape: you slide on your belly, then take a moment to get up.</li>
+      <li><b>Push</b> knocks anyone in front of you off their feet. Push a friend into a snake's mouth and you get the credit.</li>
+      <li><b>Gang up</b> (lobby setting, on by default): <b>grab</b> someone, carry them, and press grab again to <b>throw</b> them. Thrown people ragdoll and sail over snake bodies. If you get grabbed, mash any key to break free.</li>
       <li>Snakes die if they crash into a wall, themselves or another snake. Lure them into it.</li>
       <li>Grab an <b>apple</b> for a few seconds of extra speed. Snakes that eat one get longer.</li>
     </ul>
@@ -280,12 +287,12 @@ kbd{font-family:var(--display);font-size:9px;background:var(--panel-3);border:2p
     </ul>
     <h3>Controls</h3>
     <div class="keys">
-      <span class="lbl">Solo</span><span><kbd>WASD</kbd> or arrows move &middot; <kbd>Space</kbd>/<kbd>K</kbd> dash &middot; <kbd>F</kbd>/<kbd>J</kbd> shove</span>
-      <span class="lbl">P1 (2 on 1 keyboard)</span><span><kbd>WASD</kbd> move &middot; <kbd>F</kbd> dash &middot; <kbd>G</kbd> shove</span>
-      <span class="lbl">P2</span><span>Arrows move &middot; <kbd>.</kbd> or <kbd>Num 1</kbd> dash &middot; <kbd>/</kbd> or <kbd>Num 2</kbd> shove</span>
-      <span class="lbl">As the snake</span><span>Your move keys steer &middot; hold your dash key to <b>boost</b> (watch the meter). You can't turn back on yourself.</span>
-      <span class="lbl">Phone</span><span>Drag the stick to move &middot; DASH and SHOVE buttons (BOOST when you're the snake)</span>
-      <span class="lbl">Gamepad</span><span>Stick / d-pad move &middot; A dash &middot; X shove</span>
+      <span class="lbl">Solo</span><span><kbd>WASD</kbd> or arrows move &middot; <kbd>Shift</kbd> sprint &middot; <kbd>Space</kbd>/<kbd>C</kbd> dive &middot; <kbd>K</kbd>/<kbd>F</kbd> push &middot; <kbd>L</kbd>/<kbd>G</kbd> grab, again to throw</span>
+      <span class="lbl">P1 (2 on 1 keyboard)</span><span><kbd>WASD</kbd> move &middot; <kbd>Left Shift</kbd> sprint &middot; <kbd>Q</kbd>/<kbd>Space</kbd> dive &middot; <kbd>F</kbd> push &middot; <kbd>G</kbd> grab</span>
+      <span class="lbl">P2</span><span>Arrows move &middot; <kbd>Right Shift</kbd> sprint &middot; <kbd>M</kbd> or <kbd>Num 0</kbd> dive &middot; <kbd>.</kbd> or <kbd>Num 2</kbd> push &middot; <kbd>/</kbd> or <kbd>Num 3</kbd> grab</span>
+      <span class="lbl">As the snake</span><span>Your move keys steer &middot; hold your dive key to <b>boost</b> (watch the meter). You can't turn back on yourself.</span>
+      <span class="lbl">Phone</span><span>Drag the stick to move &middot; RUN (hold), DIVE, PUSH and GRAB buttons (BOOST when you're the snake)</span>
+      <span class="lbl">Gamepad</span><span>Stick / d-pad move &middot; RB sprint &middot; A or LB dive &middot; X push &middot; B or Y grab</span>
       <span class="lbl">Pause</span><span><kbd>Esc</kbd> or the II button</span>
     </div>
     <div class="btns row"><button class="btn primary" id="btnHelpBack">Got it</button></div>
@@ -341,7 +348,7 @@ const fmtUp=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s
 /* =========================================================
    settings
    ========================================================= */
-const DEF={gore:1,particles:1,shake:2,stains:true,crt:true,tags:true,comic:true,sfx:70,music:35,touch:'auto',halo:true,vibe:true};
+const DEF={gore:1,pix:2,particles:1,shake:2,stains:true,crt:true,tags:true,comic:true,sfx:70,music:35,touch:'auto',halo:true,vibe:true};
 const S=Object.assign({},DEF,store.get('settings',{}));
 const saveS=()=>store.set('settings',S);
 const COLORS=['#ff4d6d','#ffd23f','#3ddc97','#4cc9f0','#b388ff','#ff8c42','#f72585','#9ef01a','#e9ecef','#4361ee'];
@@ -356,6 +363,11 @@ const SNAKE_NAMES=['Sir Hiss','Noodle Fang','Big Slurp','Gulpy','The Long Boy','
    constants & encoding
    ========================================================= */
 const CELL=16, DT=1/60, PR=5, SPD=1.55;
+const SENSE={dozy:{r:6,lead:0},normal:{r:12,lead:0.12},sharp:{r:99,lead:0.3}}; // how far (in cells) snakes notice people
+const OBS={off:0,some:1/110,lots:1/60};                                         // pillars per arena cell
+// limbs: bit0 arm on your left, bit1 arm on your right, bit2 left leg, bit3 right leg
+const armsOf=p=>(p.limbs&1)+((p.limbs>>1)&1), legsOf=p=>((p.limbs>>2)&1)+((p.limbs>>3)&1);
+const angDiff=(a,b)=>{let d=(b-a)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;};
 const SIZES={s:[26,17],m:[34,22],l:[44,28]};
 const DIRS=[[1,0],[0,1],[-1,0],[0,-1]]; // right down left up
 const DIFF={chill:{spd:5.2,every:28,noise:7,boss:7.4,ramp:0.012},normal:{spd:6,every:20,noise:4,boss:8.4,ramp:0.018},chaos:{spd:7,every:13,noise:2,boss:9.4,ramp:0.026}};
@@ -375,18 +387,29 @@ function createSim(cfg,roster,opts){
     occ:new Uint8Array(cols*rows),body:new Uint8Array(cols*rows)};
   const runners=roster.filter(r=>!(opts.boss&&r.id===opts.boss.id));
   const n=runners.length,boss=cfg.mode==='boss'&&opts.boss;
-  runners.forEach((r,i)=>{const a=i/Math.max(1,n)*Math.PI*2+rand(-.2,.2),rad=n>1?Math.min(sim.W,sim.H)*0.22:0;
-    sim.players.push(mkPlayer(r,sim.W/2+Math.cos(a)*rad,sim.H/2+Math.sin(a)*rad*0.8+(boss?CELL*2:0)));});
+  runners.forEach((r,i)=>{const a=i/Math.max(1,n)*Math.PI*2-Math.PI/2,rad=n>1?Math.min(Math.min(sim.W,sim.H)*0.24,16+n*8):0; // everyone on a red dot, in a ring
+    const p=mkPlayer(r,sim.W/2+Math.cos(a)*rad,sim.H/2+Math.sin(a)*rad+(boss?CELL*2:0));if(n>1)p.face=a+Math.PI;sim.players.push(p);});
   if(boss){const b=opts.boss,D=DIFF[cfg.diff]||DIFF.normal;
     sim.boss={id:b.id,name:b.name,color:b.color,owner:b.owner,li:b.li|0,isBot:!!b.bot,kills:0,sid:0,inQ:[],lastBits:0,inp:null,boostT:0};
     const s=mkSnake(sim,Math.floor(cols/2),0,1,true,b.color,11);s.speed=D.boss;sim.boss.sid=s.id;sim.snakes.push(s);
     for(let i=0;i<2;i++)spawnApple(sim);}
+  sim.rock=new Uint8Array(cols*rows);sim.rocks=[];
+  const dens=OBS[cfg.obs]||0;
+  if(dens&&!opts.demo){let want=Math.round(cols*rows*dens),tries=0; // pillars to juke snakes around; always 2 free cells apart so nothing gets boxed in
+    while(want>0&&tries++<500){const w=randi(1,2),h=randi(1,2),c=randi(3,cols-3-w),r=randi(3,rows-3-h);let ok=true;
+      for(let y=r-2;y<r+h+2&&ok;y++)for(let x=c-2;x<c+w+2;x++)if(x>=0&&y>=0&&x<cols&&y<rows&&sim.rock[y*cols+x]){ok=false;break;}
+      if(!ok)continue;
+      if(sim.players.some(p=>p.x>(c-1.5)*CELL&&p.x<(c+w+1.5)*CELL&&p.y>(r-1.5)*CELL&&p.y<(r+h+1.5)*CELL))continue;
+      if(boss&&Math.abs(c+w/2-cols/2)<3&&r<7)continue;
+      for(let y=r;y<r+h;y++)for(let x=c;x<c+w;x++){sim.rock[y*cols+x]=1;sim.rocks.push([x,y]);}
+      want--;}}
   rebuildOcc(sim);
   return sim;
 }
 function mkPlayer(r,x,y){return {id:r.id,name:r.name,color:r.color,skin:r.skin||SKINS[0],isBot:!!r.bot,owner:r.owner,li:r.li|0,
   alive:true,x,y,vx:0,vy:0,face:-Math.PI/2,dashT:0,dashCD:0,shoveCD:0,shoveAnim:0,stun:0,fast:0,lastHitBy:-1,lastHitT:-99,
-  kills:0,shoves:0,snacks:0,deathT:0,ca:undefined,cb:undefined,inp:null,brain:{t:0,wx:x,wy:y}};}
+  kills:0,shoves:0,snacks:0,throws:0,deathT:0,ca:undefined,cb:undefined,cc:undefined,lastBits:0,inp:null,brain:{t:0,wx:x,wy:y,aggr:rand(0.15,0.55),rest:rand(1,3)},
+  limbs:15,lost:0,stam:1,stamCD:0,sprint:false,prone:0,trip:0,rag:0,spinV:0,z:0,vz:0,heldBy:-1,holdP:-1,holdT:0,esc:0,escNeed:7,grabCD:0,biteT:0};}
 function mkSnake(sim,c,r,dir,boss,color,len){return {id:sim.snakeSeq++,segs:[[c,r]],dir,acc:0,speed:6,grow:len-1,boss:!!boss,color:color||null,
   stun:0,meter:1,boosting:false,eaten:0,brain:{tgt:-1,next:0,wp:null},age:0};}
 function ev(sim,...a){sim.evLog.push([sim.evSeq++,...a]);if(sim.evLog.length>60)sim.evLog.splice(0,sim.evLog.length-60);}
@@ -394,6 +417,7 @@ const byId=(sim,id)=>sim.players.find(p=>p.id===id);
 function rebuildOcc(sim){
   sim.occ.fill(0);sim.body.fill(0);const cols=sim.cols;
   for(const s of sim.snakes)s.segs.forEach(([c,r],i)=>{if(c<0||r<0||c>=cols||r>=sim.rows)return;const k=r*cols+c;if(sim.occ[k]<250)sim.occ[k]++;if(i>0)sim.body[k]=1;});
+  if(sim.rocks)for(const [c,r] of sim.rocks){const k=r*cols+c;if(sim.occ[k]<250)sim.occ[k]++;sim.body[k]=1;}
 }
 function headPx(s){const b=s.segs[0],a=s.segs[1]||b,k=s.stun>0?1:Math.min(1,s.acc);return [(a[0]+(b[0]-a[0])*k)*CELL+CELL/2,(a[1]+(b[1]-a[1])*k)*CELL+CELL/2];}
 function effSpeed(sim,s){return s.speed*(s.boosting?(s.boss?1.8:1.6):1)*(sim.sudden&&!s.boss?1.3:1)*(s.boss&&sim.cfg.mode==='boss'?1+Math.min(0.25,sim.elapsed/400):1);}
@@ -424,15 +448,16 @@ function flood(sim,c,r,limit){
 }
 function aiDir(sim,s){
   const D=DIFF[sim.cfg.diff]||DIFF.normal,cols=sim.cols,rows=sim.rows,br=s.brain,h=s.segs[0];
-  const alive=sim.players.filter(p=>p.alive);
-  let tp=byId(sim,br.tgt);
+  const SN=s.boss?SENSE.sharp:(SENSE[sim.cfg.sense]||SENSE.normal),near=p=>Math.abs(p.x/CELL-h[0])+Math.abs(p.y/CELL-h[1]);
+  const alive=sim.players.filter(p=>p.alive&&near(p)<=SN.r);
+  let tp=byId(sim,br.tgt);if(tp&&tp.alive&&near(tp)>SN.r*1.5)tp=null;
   if(sim.time>=br.next||!tp||!tp.alive){
-    const sorted=alive.map(p=>({p,d:Math.abs(p.x/CELL-h[0])+Math.abs(p.y/CELL-h[1])})).sort((a,b)=>a.d-b.d);
+    const sorted=alive.map(p=>({p,d:near(p)})).sort((a,b)=>a.d-b.d);
     tp=sorted.length?(s.boss||Math.random()<0.6?sorted[0].p:pick(sorted.slice(0,3)).p):null;
     br.tgt=tp?tp.id:-1;br.next=sim.time+rand(1.5,3.5);
   }
   let tc,tr;
-  if(tp&&tp.alive){const lead=s.boss?0.45:0.12;tc=clamp(Math.floor((tp.x+tp.vx*60*lead)/CELL),0,cols-1);tr=clamp(Math.floor((tp.y+tp.vy*60*lead)/CELL),0,rows-1);}
+  if(tp&&tp.alive){const lead=s.boss?0.45:SN.lead;tc=clamp(Math.floor((tp.x+tp.vx*60*lead)/CELL),0,cols-1);tr=clamp(Math.floor((tp.y+tp.vy*60*lead)/CELL),0,rows-1);}
   else{if(!br.wp||(h[0]===br.wp[0]&&h[1]===br.wp[1])||Math.random()<0.03)br.wp=[randi(2,cols-3),randi(2,rows-3)];[tc,tr]=br.wp;}
   const dist=bfs(sim,tc,tr);
   const noise=s.boss?0.3:D.noise;let best=-1,bs=-1e9;
@@ -534,32 +559,80 @@ function spawnApple(sim){
     sim.apples.push([c,r]);return;}
 }
 function updPlayer(sim,p){
-  const inp=p.inp||{bits:0,ca:0,cb:0};
-  if(p.ca===undefined){p.ca=inp.ca;p.cb=inp.cb;}
-  const pressA=inp.ca!==p.ca,pressB=inp.cb!==p.cb;p.ca=inp.ca;p.cb=inp.cb;
-  const b=inp.bits|0;let ix=((b&2)?1:0)-((b&1)?1:0),iy=((b&8)?1:0)-((b&4)?1:0);
+  const inp=p.inp||{bits:0,ca:0,cb:0,cc:0};
+  if(p.ca===undefined){p.ca=inp.ca;p.cb=inp.cb;p.cc=inp.cc|0;}
+  const pressA=inp.ca!==p.ca,pressB=inp.cb!==p.cb,pressC=(inp.cc|0)!==p.cc;p.ca=inp.ca;p.cb=inp.cb;p.cc=inp.cc|0;
+  const b=inp.bits|0,nb=b&~p.lastBits;p.lastBits=b;
+  let ix=((b&2)?1:0)-((b&1)?1:0),iy=((b&8)?1:0)-((b&4)?1:0);
   const il=Math.hypot(ix,iy);if(il){ix/=il;iy/=il;}
-  p.dashCD-=DT;p.shoveCD-=DT;p.shoveAnim-=DT;if(p.fast>0)p.fast-=DT;
-  const spd=SPD*(p.fast>0?1.35:1);
-  if(p.stun>0){p.stun-=DT;p.vx*=0.9;p.vy*=0.9;}
-  else if(p.dashT>0){p.dashT-=DT;}
-  else{p.vx+=(ix*spd-p.vx)*0.28;p.vy+=(iy*spd-p.vy)*0.28;if(il)p.face=Math.atan2(iy,ix);}
-  if(pressA&&p.dashCD<=0&&p.stun<=0){const a=il?Math.atan2(iy,ix):p.face;p.face=a;p.vx=Math.cos(a)*4.3;p.vy=Math.sin(a)*4.3;p.dashT=0.15;p.dashCD=sim.cfg.mode==='boss'?2.2:1.4;ev(sim,'dash',p.id);}
-  if(pressB&&p.shoveCD<=0&&p.stun<=0){p.shoveCD=0.6;p.shoveAnim=0.18;let hit=false;
-    for(const q of sim.players){if(q===p||!q.alive)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>19)continue;
-      const a=Math.atan2(dy,dx),da=Math.abs(((a-p.face+Math.PI*3)%(Math.PI*2))-Math.PI);if(da>1.3&&d>9)continue;
-      const k=d||1;q.vx=dx/k*4.6+p.vx*0.4;q.vy=dy/k*4.6+p.vy*0.4;q.stun=0.45;q.dashT=0;q.lastHitBy=p.id;q.lastHitT=sim.time;hit=true;p.shoves++;ev(sim,'shove',p.id,q.id);}
-    if(!hit)ev(sim,'swing',p.id);}
+  p.dashCD-=DT;p.shoveCD-=DT;p.shoveAnim-=DT;p.grabCD-=DT;if(p.fast>0)p.fast-=DT;if(p.prone>0)p.prone-=DT;if(p.trip>0)p.trip-=DT;if(p.biteT>0)p.biteT-=DT;
+  if(p.heldBy>=0){ // carried: mash anything to wriggle free
+    const h=byId(sim,p.heldBy);
+    if(!h||!h.alive||h.holdP!==p.id)p.heldBy=-1;
+    else{let mash=(pressA?1:0)+(pressB?1:0)+(pressC?1:0);for(let k=nb&15;k;k&=k-1)mash++;p.esc+=mash;
+      if(p.esc>=p.escNeed){h.holdP=-1;h.holdT=0;h.stun=0.5;p.heldBy=-1;p.rag=0.3;p.vx=Math.cos(h.face)*2.6;p.vy=Math.sin(h.face)*2.6;ev(sim,'esc',p.id);}
+      else return;}
+  }
+  const legs=legsOf(p),arms=armsOf(p);
+  p.sprint=!!(b&128)&&il>0&&p.rag<=0&&p.dashT<=0&&p.stam>0.02&&(legs+arms)>0;
+  if(p.sprint){p.stam=Math.max(0,p.stam-DT*0.42);p.stamCD=0.7;}else{p.stamCD-=DT;if(p.stamCD<=0)p.stam=Math.min(1,p.stam+DT*0.3);}
+  if(p.dashT>0){p.dashT-=DT;p.vx*=0.95;p.vy*=0.95;if(p.dashT<=0)p.prone=0.32;} // diving: slide on your belly, then get up
+  else if(p.rag>0){p.rag-=DT;const f=p.z>0?0.985:0.91;p.vx*=f;p.vy*=f;if(p.rag<=0)p.stun=0.12;} // ragdoll
+  else if(p.stun>0){p.stun-=DT;p.vx*=0.9;p.vy*=0.9;}
+  else{
+    // two legs walk, one leg hops, no legs drags along on the arms, no limbs at all can't move
+    let spd=legs===2?1:legs===1?0.58*(0.35+0.65*Math.abs(Math.sin(sim.time*8+p.id))):arms===2?0.36:arms===1?0.22:0;
+    if(p.prone>0)spd*=0.15;
+    const v=SPD*spd*(p.holdP>=0?0.75:1)*(p.fast>0?1.35:1)*(p.sprint?1.45:1),k=legs?0.28:0.16;
+    p.vx+=(ix*v-p.vx)*k;p.vy+=(iy*v-p.vy)*k;if(il)p.face=Math.atan2(iy,ix);
+    if(legs===1&&Math.hypot(p.vx,p.vy)>0.5&&p.trip<=0&&Math.random()<DT*(p.sprint?1.2:0.45)){p.rag=0.75;p.spinV=rand(-10,10);p.trip=1.4;p.sprint=false;p.vx*=0.6;p.vy*=0.6;dropHeld(sim,p);ev(sim,'trip',p.id,r1(p.x),r1(p.y));}
+  }
+  const free=p.rag<=0&&p.dashT<=0&&p.prone<=0&&p.stun<=0&&p.z<=0;
+  if(pressA&&free&&p.dashCD<=0&&legs>0&&p.stam>=0.2){const a=il?Math.atan2(iy,ix):p.face,v=4.4*(legs===2?1:0.7);p.face=a;p.vx=Math.cos(a)*v;p.vy=Math.sin(a)*v;p.dashT=0.24;p.dashCD=sim.cfg.mode==='boss'?1.6:0.9;p.stam=Math.max(0,p.stam-0.22);p.stamCD=0.7;dropHeld(sim,p);ev(sim,'dash',p.id);}
+  if(pressB&&free&&p.shoveCD<=0)doShove(sim,p);
+  if(pressC&&free&&p.grabCD<=0&&sim.cfg.gang!==false){if(p.holdP>=0)doThrow(sim,p);else doGrab(sim,p);}
+  if(p.holdP>=0){p.holdT+=DT;if(p.holdT>(arms===2?2.6:1.0))doThrow(sim,p);}
+  if(p.z>0||p.vz>0){p.vz-=0.12;p.z+=p.vz;if(p.z<=0){p.z=0;p.vz=0;ev(sim,'land',p.id,r1(p.x),r1(p.y));}}
   moveP(sim,p);
+}
+function doShove(sim,p){
+  const arms=armsOf(p);p.shoveCD=0.6;
+  if(!arms){ev(sim,'noarm',p.id);return;}
+  p.shoveAnim=0.18;const k=arms===2?1:0.55;let hit=false;
+  for(const q of sim.players){if(q===p||!q.alive||q.heldBy>=0||q.z>4)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>19)continue;
+    if(Math.abs(angDiff(p.face,Math.atan2(dy,dx)))>1.3&&d>9)continue;
+    const kk=d||1;q.vx=(dx/kk*4.6+p.vx*0.4)*k;q.vy=(dy/kk*4.6+p.vy*0.4)*k;q.rag=0.3+0.2*k;q.spinV=rand(-12,12);q.dashT=0;q.lastHitBy=p.id;q.lastHitT=sim.time;dropHeld(sim,q);hit=true;p.shoves++;ev(sim,'shove',p.id,q.id);}
+  if(!hit)ev(sim,'swing',p.id);
+}
+function doGrab(sim,p){
+  p.grabCD=0.25;if(!armsOf(p)){ev(sim,'noarm',p.id);return;}
+  const fx=Math.cos(p.face),fy=Math.sin(p.face);let best=null,bd=1e9;
+  for(const q of sim.players){if(q===p||!q.alive||q.heldBy>=0||q.z>4||q.holdP===p.id)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy)||1;if(d>PR*2+7||(dx*fx+dy*fy)/d<0.1)continue;if(d<bd){bd=d;best=q;}}
+  if(best){dropHeld(sim,best);p.holdP=best.id;best.heldBy=p.id;best.esc=0;best.escNeed=best.limbs?randi(6,8):14;best.rag=0;best.dashT=0;best.prone=0;best.stun=0;p.holdT=0;ev(sim,'grab',p.id,best.id);return;}
+  ev(sim,'grab',p.id,-1);
+}
+function doThrow(sim,p){
+  const fx=Math.cos(p.face),fy=Math.sin(p.face),k=armsOf(p)===2?1:0.6,q=byId(sim,p.holdP);p.grabCD=0.3;p.holdP=-1;p.holdT=0;
+  if(q&&q.heldBy===p.id){q.heldBy=-1;q.x=clamp(p.x+fx*(PR*2+1),PR,sim.W-PR);q.y=clamp(p.y+fy*(PR*2+1),PR,sim.H-PR);
+    q.vx=fx*5.2*k+p.vx*0.5;q.vy=fy*5.2*k+p.vy*0.5;q.z=4;q.vz=1.6*k;q.rag=1.6;q.spinV=rand(14,22)*(Math.random()<0.5?-1:1);q.lastHitBy=p.id;q.lastHitT=sim.time;p.throws++;ev(sim,'throw',p.id,q.id);}
+}
+function dropHeld(sim,p){
+  if(p.holdP>=0){const q=byId(sim,p.holdP);if(q&&q.heldBy===p.id){q.heldBy=-1;q.rag=Math.max(q.rag,0.3);q.vx=p.vx*0.5;q.vy=p.vy*0.5;}p.holdP=-1;}
+  p.holdT=0;
+}
+function attachHeld(sim){
+  for(const q of sim.players){if(q.heldBy<0)continue;const h=byId(sim,q.heldBy);if(!q.alive||!h||!h.alive||h.holdP!==q.id){q.heldBy=-1;continue;}
+    q.x=clamp(h.x+Math.cos(h.face)*(PR*2-1),PR,sim.W-PR);q.y=clamp(h.y+Math.sin(h.face)*(PR*2-1),PR,sim.H-PR);q.vx=h.vx;q.vy=h.vy;q.face=h.face+Math.PI;q.z=3;q.vz=0;}
 }
 function moveP(sim,p){
   p.x+=p.vx;p.y+=p.vy;
   if(p.x<PR){p.x=PR;p.vx*=-0.3;}if(p.x>sim.W-PR){p.x=sim.W-PR;p.vx*=-0.3;}
   if(p.y<PR){p.y=PR;p.vy*=-0.3;}if(p.y>sim.H-PR){p.y=sim.H-PR;p.vy*=-0.3;}
+  const solid=p.z<3?sim.body:sim.rock; // thrown people sail over snake bodies, not over pillars
   for(let it=0;it<2;it++){
     const c0=Math.floor((p.x-PR)/CELL),c1=Math.floor((p.x+PR)/CELL),r0=Math.floor((p.y-PR)/CELL),r1=Math.floor((p.y+PR)/CELL);
     for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){
-      if(c<0||r<0||c>=sim.cols||r>=sim.rows||!sim.body[r*sim.cols+c])continue;
+      if(c<0||r<0||c>=sim.cols||r>=sim.rows||!solid[r*sim.cols+c])continue;
       const L=c*CELL+1,T=r*CELL+1,R=L+CELL-2,B=T+CELL-2;
       const nx=clamp(p.x,L,R),ny=clamp(p.y,T,B);let dx=p.x-nx,dy=p.y-ny;const d2=dx*dx+dy*dy;
       if(d2>=PR*PR)continue;
@@ -570,13 +643,20 @@ function moveP(sim,p){
   p.x=clamp(p.x,PR,sim.W-PR);p.y=clamp(p.y,PR,sim.H-PR);
 }
 function separate(sim){
-  const a=sim.players.filter(p=>p.alive);
+  const a=sim.players.filter(p=>p.alive&&p.heldBy<0&&p.z<3);
   for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j];const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
     if(d>0&&d<PR*2){const o=(PR*2-d)/2;p.x-=dx/d*o;p.y-=dy/d*o;q.x+=dx/d*o;q.y+=dy/d*o;}}
 }
 function botThink(sim,p){
-  const br=p.brain;br.t-=DT;const inp=p.inp||(p.inp={bits:0,ca:0,cb:0});
+  const br=p.brain;br.t-=DT;br.rest-=DT;const inp=p.inp||(p.inp={bits:0,ca:0,cb:0,cc:0});
   if(br.t>0)return;br.t=rand(0.06,0.14);
+  if(p.heldBy>=0){if(Math.random()<0.6)inp.ca++;inp.bits=randi(0,15);return;} // wriggle
+  if(p.holdP>=0){ // carrying someone: turn towards the nearest snake mouth and let go
+    let hd=null,bd=1e9;for(const s of sim.snakes){const hp=headPx(s),d=Math.hypot(hp[0]-p.x,hp[1]-p.y);if(d<bd){bd=d;hd=hp;}}
+    let bits=0;if(hd){const dx=hd[0]-p.x,dy=hd[1]-p.y;if(dx<-4)bits|=1;if(dx>4)bits|=2;if(dy<-4)bits|=4;if(dy>4)bits|=8;
+      if(Math.abs(angDiff(p.face,Math.atan2(dy,dx)))<0.5&&bd<110&&Math.random()<0.5)inp.cc=(inp.cc|0)+1;}
+    else if(p.holdT>0.6)inp.cc=(inp.cc|0)+1;
+    inp.bits=bits;return;}
   let fx=0,fy=0,threatD=1e9,threatApproach=false;
   for(const s of sim.snakes){const hp=headPx(s),dd=DIRS[s.dir];
     for(let k=0;k<5;k++){const px=hp[0]+dd[0]*k*CELL*0.9,py=hp[1]+dd[1]*k*CELL*0.9;const dx=p.x-px,dy=p.y-py,d=Math.sqrt(dx*dx+dy*dy)+4;const w=(k===0?2400:1300/(k+1))/(d*d);fx+=dx/d*w;fy+=dy/d*w;}
@@ -589,26 +669,42 @@ function botThink(sim,p){
   else if(Math.hypot(br.wx-p.x,br.wy-p.y)<20||Math.random()<0.02){br.wx=rand(40,sim.W-40);br.wy=rand(40,sim.H-40);}
   const wl=Math.hypot(br.wx-p.x,br.wy-p.y)||1;fx+=(br.wx-p.x)/wl*0.3;fy+=(br.wy-p.y)/wl*0.3;
   let bits=0;const th=0.12;if(fx<-th)bits|=1;if(fx>th)bits|=2;if(fy<-th)bits|=4;if(fy>th)bits|=8;
-  if(threatD<42&&threatApproach&&p.dashCD<=0&&Math.random()<0.55)inp.ca++;
-  if(sim.cfg.mode==='br'&&p.shoveCD<=0&&!sim.demo){
-    for(const q of sim.players){if(q===p||!q.alive)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>16)continue;
+  if(threatD<42&&threatApproach&&p.dashCD<=0&&p.stam>0.25&&Math.random()<0.55)inp.ca++;
+  if(threatD<75&&p.stam>0.3)bits|=128;
+  if(sim.cfg.mode==='br'&&p.shoveCD<=0&&br.rest<=0&&!sim.demo&&armsOf(p)){ // only now and then, and only when a snake is right there
+    for(const q of sim.players){if(q===p||!q.alive||q.heldBy>=0)continue;const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d>16)continue;
       const near=sim.snakes.some(s=>{const hp=headPx(s);return Math.hypot(q.x-hp[0],q.y-hp[1])<70;});
-      if(near&&Math.random()<0.45){bits=(dx<-4?1:0)|(dx>4?2:0)|(dy<-4?4:0)|(dy>4?8:0);inp.cb++;break;}}
+      if(near&&Math.random()<0.45*br.aggr){bits=(dx<-4?1:0)|(dx>4?2:0)|(dy<-4?4:0)|(dy>4?8:0);
+        if(sim.cfg.gang!==false&&Math.random()<0.4)inp.cc=(inp.cc|0)+1;else inp.cb++;br.rest=rand(2,5)/(0.5+br.aggr);break;}}
   }
   inp.bits=bits;
 }
 function killPlayer(sim,p,s){
   p.alive=false;p.deathT=sim.elapsed;s.grow+=s.boss?4:2;s.eaten++;
+  dropHeld(sim,p);if(p.heldBy>=0){const h=byId(sim,p.heldBy);if(h&&h.holdP===p.id){h.holdP=-1;h.holdT=0;}p.heldBy=-1;}
   if(s.boss)s.meter=Math.min(1,s.meter+0.5);
   const credit=(p.lastHitBy>=0&&sim.time-p.lastHitT<2.5)?p.lastHitBy:-1;
   if(credit>=0){const k=byId(sim,credit);if(k)k.kills++;}
   if(s.boss&&sim.boss)sim.boss.kills++;
-  ev(sim,'kill',p.id,r1(p.x),r1(p.y),s.id,s.dir,credit);
+  ev(sim,'kill',p.id,r1(p.x),r1(p.y),s.id,s.dir,credit,p.limbs);
 }
 function checkKills(sim){
   if(sim.phase!=='play')return;
-  for(const s of sim.snakes){if(s.stun>0)continue;const hp=headPx(s),rr=s.boss?150:88;
-    for(const p of sim.players){if(!p.alive)continue;const dx=p.x-hp[0],dy=p.y-hp[1];if(dx*dx+dy*dy<rr)killPlayer(sim,p,s);}}
+  for(const s of sim.snakes){if(s.stun>0)continue;const hp=headPx(s),rr=s.boss?150:88,d=DIRS[s.dir];
+    for(const p of sim.players){if(!p.alive||p.z>5)continue;const dx=p.x-hp[0],dy=p.y-hp[1];if(dx*dx+dy*dy>=rr)continue;
+      const lat=dx*-d[1]+dy*d[0]; // how far off the head's path you are: off to the side, it only gets a limb
+      if(Math.abs(lat)>(s.boss?4.6:4)&&p.limbs&&p.heldBy<0){if(p.biteT<=0)biteLimb(sim,p,s,dx,dy,d);}
+      else killPlayer(sim,p,s);}}
+}
+function biteLimb(sim,p,s,dx,dy,d){
+  const side=(dx*Math.sin(p.face)-dy*Math.cos(p.face))>0?1:0; // the side of you that faces the snake
+  let opts=[side,2+side].filter(i=>p.limbs&(1<<i));if(!opts.length)opts=[0,1,2,3].filter(i=>p.limbs&(1<<i));if(!opts.length)return;
+  const li=pick(opts);p.limbs&=~(1<<li);p.lost++;p.biteT=0.7;
+  if(li<2&&!armsOf(p))dropHeld(sim,p);
+  const l=Math.hypot(dx,dy)||1;p.vx=dx/l*3.2+d[0]*1.5;p.vy=dy/l*3.2+d[1]*1.5;p.rag=0.45;p.spinV=rand(-14,14);p.dashT=0;
+  s.grow+=1;
+  const credit=(p.lastHitBy>=0&&sim.time-p.lastHitT<2.5)?p.lastHitBy:-1;
+  ev(sim,'bite',p.id,li,r1(p.x),r1(p.y),s.id,s.dir,credit);
 }
 function checkApples(sim){
   for(const p of sim.players){if(!p.alive)continue;
@@ -642,7 +738,7 @@ function stepSim(sim){
     else if(sim.cfg.mode==='boss')sim.timeLeft-=DT;}
   for(const p of sim.players)if(p.alive&&p.isBot)botThink(sim,p);
   for(const p of sim.players)if(p.alive)updPlayer(sim,p);
-  separate(sim);checkApples(sim);updSpawns(sim);bossInput(sim);
+  attachHeld(sim);separate(sim);checkApples(sim);updSpawns(sim);bossInput(sim);
   for(const s of sim.snakes.slice())updSnake(sim,s);
   checkKills(sim);checkEnd(sim);
   if(sim.phase==='over'){sim.overT+=DT;if(sim.overT>=2.8)sim.phase='done';}
@@ -650,7 +746,7 @@ function stepSim(sim){
 function compileResults(sim){
   const m=sim.cfg.mode;
   const ps=sim.players.slice().sort((a,b)=>(b.alive-a.alive)||(b.deathT-a.deathT));
-  const rows=ps.map((p,i)=>({id:p.id,name:p.name,color:p.color,place:i+1,alive:p.alive,surv:Math.round((p.alive?sim.elapsed:p.deathT)*10)/10,fed:p.kills,shoves:p.shoves,snacks:p.snacks}));
+  const rows=ps.map((p,i)=>({id:p.id,name:p.name,color:p.color,place:i+1,alive:p.alive,surv:Math.round((p.alive?sim.elapsed:p.deathT)*10)/10,fed:p.kills,shoves:p.shoves,snacks:p.snacks,throws:p.throws,lost:p.lost}));
   let kind,title,sub;
   if(m==='br'){kind='Battle Royale';const w=byId(sim,sim.winner);title=w?w.name+' wins!':'Nobody survived';sub=w?'Last one not eaten.':'The snakes got everyone.';}
   else if(m==='surv'){kind='Survival';title='Survived '+fmtUp(sim.elapsed);sub=sim.players.length>1?'The whole team got eaten eventually.':'You got eaten eventually. Everyone does.';}
@@ -659,6 +755,8 @@ function compileResults(sim){
   const most=(k,fn)=>{let b=null;for(const r of rows)if(r[k]>0&&(!b||r[k]>b[k]))b=r;return b?fn(b):null;};
   const fa=most('fed',r=>'Snake feeder: '+r.name+' ('+r.fed+')');if(fa)awards.push(fa);
   const sa=most('shoves',r=>'Pushiest: '+r.name+' ('+r.shoves+' shoves)');if(sa)awards.push(sa);
+  const ta=most('throws',r=>'Best arm: '+r.name+' ('+r.throws+' throw'+(r.throws===1?'':'s')+')');if(ta)awards.push(ta);
+  const la=most('lost',r=>'Snake snack: '+r.name+' (lost '+r.lost+' limb'+(r.lost===1?'':'s')+')');if(la)awards.push(la);
   const first=sim.players.filter(p=>!p.alive).sort((a,b)=>a.deathT-b.deathT)[0];if(first&&sim.players.length>1)awards.push('First course: '+first.name);
   return {mode:m,kind,title,sub,rows,boss:sim.boss?{name:sim.boss.name,color:sim.boss.color,ate:sim.boss.kills,bot:sim.boss.isBot}:null,awards,elapsed:sim.elapsed,solo:sim.players.length===1};
 }
@@ -721,7 +819,7 @@ async function roomJoin(code,hooks){
 /* =========================================================
    APP STATE
    ========================================================= */
-const app={ph:'menu',role:null,net:null,code:'',cfg:Object.assign({mode:'br',timer:120,btimer:90,diff:'normal',size:'m',boss:'bot'},store.get('cfg',{})),
+const app={ph:'menu',role:null,net:null,code:'',cfg:Object.assign({mode:'br',timer:120,btimer:90,diff:'normal',size:'m',boss:'bot',gang:true,sense:'normal',obs:'off'},store.get('cfg',{})),
   bots:[],nextBot:1,localN:1,sim:null,demo:null,snap:null,snapAt:0,res:null,resG:-1,gid:0,evSeq:1,paused:false,scr:'menu',back:'menu',
   tok:Math.random().toString(36).slice(2,8),idMap:new Map(),nextNum:1,lastSend:0,lastCS:'',lastCSt:0,joining:false};
 const prof={name:cleanName(store.get('name',pick(FUNNY)),'Player'),color:cleanColor(store.get('color',null))||pick(COLORS),skin:pick(SKINS),p2name:pick(FUNNY),p2skin:pick(SKINS)};
@@ -749,13 +847,13 @@ const isMineOwner=o=>app.role==='client'?o===app.tok:o==='local';
    INPUT
    ========================================================= */
 const keys=new Set();
-const localIn=[{bits:0,ca:0,cb:0},{bits:0,ca:0,cb:0}];
+const localIn=[{bits:0,ca:0,cb:0,cc:0},{bits:0,ca:0,cb:0,cc:0}];
 const touchState={bits:0};
-const KM_SOLO={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],U:['KeyW','ArrowUp'],D:['KeyS','ArrowDown'],A:['Space','KeyK','ShiftLeft'],B:['KeyF','KeyJ','KeyE']};
-const KM_P1={L:['KeyA'],R:['KeyD'],U:['KeyW'],D:['KeyS'],A:['KeyF','Space'],B:['KeyG']};
-const KM_P2={L:['ArrowLeft'],R:['ArrowRight'],U:['ArrowUp'],D:['ArrowDown'],A:['Period','Numpad1','ShiftRight'],B:['Slash','Numpad2','Enter','NumpadEnter']};
+const KM_SOLO={L:['KeyA','ArrowLeft'],R:['KeyD','ArrowRight'],U:['KeyW','ArrowUp'],D:['KeyS','ArrowDown'],A:['Space','KeyC','KeyQ'],B:['KeyK','KeyF','KeyJ','KeyE'],C:['KeyL','KeyG'],S:['ShiftLeft','ShiftRight']};
+const KM_P1={L:['KeyA'],R:['KeyD'],U:['KeyW'],D:['KeyS'],A:['KeyQ','Space'],B:['KeyF'],C:['KeyG'],S:['ShiftLeft']};
+const KM_P2={L:['ArrowLeft'],R:['ArrowRight'],U:['ArrowUp'],D:['ArrowDown'],A:['KeyM','Numpad0','Comma','Numpad1'],B:['Period','Numpad2'],C:['Slash','Numpad3'],S:['ShiftRight']};
 const keymaps=()=>app.localN>1?[KM_P1,KM_P2]:[KM_SOLO];
-const BITS={L:1,R:2,U:4,D:8,A:16,B:32};
+const BITS={L:1,R:2,U:4,D:8,A:16,B:32,C:64,S:128};
 const typing=()=>{const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA');};
 addEventListener('keydown',e=>{
   audioInit();
@@ -763,11 +861,11 @@ addEventListener('keydown',e=>{
   if(e.code==='Escape'){if(app.ph==='game'){if(app.scr==='pause')resume();else if(app.scr==='none')openPause();}else if(app.scr==='settings'||app.scr==='help')show(app.back);return;}
   if(app.ph==='game'&&app.scr==='none'&&/^(Arrow|Space)/.test(e.code))e.preventDefault();
   if(e.repeat)return;keys.add(e.code);
-  keymaps().forEach((km,i)=>{if(km.A.includes(e.code))localIn[i].ca++;if(km.B.includes(e.code))localIn[i].cb++;});
+  keymaps().forEach((km,i)=>{if(km.A.includes(e.code))localIn[i].ca++;if(km.B.includes(e.code))localIn[i].cb++;if(km.C.includes(e.code))localIn[i].cc++;});
 });
 addEventListener('keyup',e=>keys.delete(e.code));
 addEventListener('blur',()=>keys.clear());
-const padPrev=[{a:false,b:false},{a:false,b:false}];
+const padPrev=[{a:false,b:false,c:false},{a:false,b:false,c:false}];
 function updateLocalInput(){
   const kms=keymaps();
   for(let i=0;i<2;i++){let b=0;const km=kms[i];if(km&&app.scr==='none'){for(const k in BITS)if(km[k].some(c=>keys.has(c)))b|=BITS[k];}localIn[i].bits=b;}
@@ -775,7 +873,7 @@ function updateLocalInput(){
   let pads=[];try{pads=navigator.getGamepads?Array.from(navigator.getGamepads()).filter(Boolean):[];}catch(e){}
   pads.slice(0,2).forEach((g,i)=>{const li=Math.min(i,app.localN-1);let b=0;const ax=g.axes[0]||0,ay=g.axes[1]||0,bt=k=>g.buttons[k]&&g.buttons[k].pressed;
     if(ax<-0.4||bt(14))b|=1;if(ax>0.4||bt(15))b|=2;if(ay<-0.4||bt(12))b|=4;if(ay>0.4||bt(13))b|=8;
-    const a=bt(0),bb=bt(2)||bt(1);if(a)b|=16;if(a&&!padPrev[i].a)localIn[li].ca++;if(bb&&!padPrev[i].b)localIn[li].cb++;padPrev[i].a=a;padPrev[i].b=bb;
+    const a=bt(0)||bt(4),bb=bt(2),cc=bt(1)||bt(3);if(a)b|=16;if(bt(5)||bt(7))b|=128;if(a&&!padPrev[i].a)localIn[li].ca++;if(bb&&!padPrev[i].b)localIn[li].cb++;if(cc&&!padPrev[i].c)localIn[li].cc++;padPrev[i].a=a;padPrev[i].b=bb;padPrev[i].c=cc;
     if(app.scr==='none')localIn[li].bits|=b;});
 }
 // touch
@@ -789,7 +887,7 @@ function joyMove(e){let dx=e.clientX-joyC[0],dy=e.clientY-joyC[1];const d=Math.h
   if(d>t){const a=Math.atan2(dy,dx),s=Math.sin(a),c=Math.cos(a);if(c<-0.38)b|=1;if(c>0.38)b|=2;if(s<-0.38)b|=4;if(s>0.38)b|=8;}
   touchState.bits=(touchState.bits&~15)|b;}
 document.querySelectorAll('#touch .tb').forEach(btn=>{const k=btn.dataset.k;
-  btn.addEventListener('pointerdown',e=>{audioInit();e.preventDefault();btn.setPointerCapture(e.pointerId);btn.classList.add('on');touchState.bits|=BITS[k];if(k==='A')localIn[0].ca++;else localIn[0].cb++;});
+  btn.addEventListener('pointerdown',e=>{audioInit();e.preventDefault();btn.setPointerCapture(e.pointerId);btn.classList.add('on');touchState.bits|=BITS[k];if(k==='A')localIn[0].ca++;else if(k==='B')localIn[0].cb++;else if(k==='C')localIn[0].cc++;});
   const up=()=>{btn.classList.remove('on');touchState.bits&=~BITS[k];};btn.addEventListener('pointerup',up);btn.addEventListener('pointercancel',up);});
 
 /* =========================================================
@@ -899,13 +997,14 @@ function drawGib(c,p,stamp){
     case 'fang':R(-0.5,-1.5,1,3,'#fff');break;
   }
 }
-function goreKill(V,x,y,dir,col,skin,sid){
+function goreKill(V,x,y,dir,col,skin,sid,L){if(L==null)L=15;
   const G=S.gore,d=DIRS[dir]||[0,0];
   shake(G?8:4);
   if(G===0){confetti(x,y,60);word(x,y-6,pick(['POOF!','BOOP!','YOINK!']),'#ffd23f');return;}
   word(x,y-6,pick(['CHOMP!','SPLAT!','GULP!','CRUNCH!','SHLORP!','NOM!']),'#ff4d6d');
   blood(x,y,G===2?150:60,d,G===2?4.2:3.2);
-  const kinds=G===2?['head','torso','arm','arm','leg','leg','bone','bone','bone','meat','meat','meat','meat','eye','eye']:['head','arm','leg','meat','meat','bone'];
+  const limb=[];if(L&1)limb.push('arm');if(L&2)limb.push('arm');if(L&4)limb.push('leg');if(L&8)limb.push('leg');
+  const kinds=G===2?['head','torso',...limb,'bone','bone','bone','meat','meat','meat','meat','eye','eye']:['head','torso',...limb.slice(0,2),'meat','meat','bone'];
   for(const k of kinds)gib(x,y,k,col,skin);
   paintPool(x,y,G===2?11:6);
   FX.snakeBlood[sid]=performance.now()+(G===2?9000:4500);
@@ -929,18 +1028,20 @@ const RS=new Map();
 function viewFromSim(sim){
   const B=sim.boss,bs=B?sim.snakes.find(s=>s.id===B.sid):null;
   return {src:sim,cols:sim.cols,rows:sim.rows,W:sim.W,H:sim.H,phase:sim.phase,cd:sim.countdown,tl:sim.timeLeft,el:sim.elapsed,sd:sim.sudden,sdT:sim.sdT,mode:sim.cfg.mode,demo:sim.demo,
-    players:sim.players.map(p=>({id:p.id,name:p.name,color:p.color,skin:p.skin,x:p.x,y:p.y,vx:p.vx,vy:p.vy,alive:p.alive,stun:p.stun>0,dash:p.dashT>0,shove:p.shoveAnim>0,fast:p.fast>0,face:p.face,owner:p.owner,li:p.li,bot:p.isBot})),
+    players:sim.players.map(p=>({id:p.id,name:p.name,color:p.color,skin:p.skin,x:p.x,y:p.y,vx:p.vx,vy:p.vy,alive:p.alive,stun:p.stun>0,dash:p.dashT>0,shove:p.shoveAnim>0,fast:p.fast>0,face:p.face,owner:p.owner,li:p.li,bot:p.isBot,
+      limbs:p.limbs,stam:p.stam,rag:p.rag>0,held:p.heldBy>=0,holding:p.holdP>=0,sprint:p.sprint,prone:p.prone>0,z:p.z,esc:p.heldBy>=0?Math.min(1,p.esc/p.escNeed):0})),
     snakes:sim.snakes.map(s=>({id:s.id,segs:s.segs,dir:s.dir,acc:s.stun>0?1:Math.min(1,s.acc),boss:s.boss,stun:s.stun>0,boost:s.boosting,color:s.color||SNAKE_COLS[s.id%SNAKE_COLS.length]})),
-    apples:sim.apples,warns:sim.warns,ev:sim.evLog,
+    apples:sim.apples,warns:sim.warns,ev:sim.evLog,rocks:sim.rocks||[],gang:sim.cfg.gang!==false,
     boss:B?{name:B.name,color:B.color,kills:B.kills,owner:B.owner,li:B.li,bot:B.isBot,meter:bs?bs.meter:0,sid:B.sid}:null};
 }
 function snapGame(sim){
   const B=sim.boss,bs=B?sim.snakes.find(s=>s.id===B.sid):null;
   return {ph:'game',g:app.gid,sp:sim.phase,cd:r1(sim.countdown),tl:r1(sim.timeLeft),el:r1(sim.elapsed),sd:sim.sudden?1:0,sdT:r1(sim.sdT),m:sim.cfg.mode,z:sim.cfg.size,
     ro:sim.players.map(p=>[p.id,p.name,p.color,p.skin,p.owner,p.li]),
-    p:sim.players.map(p=>[p.id,r1(p.x),r1(p.y),(p.alive?1:0)|(p.stun>0?2:0)|(p.dashT>0?4:0)|(p.shoveAnim>0?8:0)|(p.fast>0?16:0),Math.round(p.face*100),Math.round(p.vx*10),Math.round(p.vy*10)]),
+    p:sim.players.map(p=>[p.id,r1(p.x),r1(p.y),(p.alive?1:0)|(p.stun>0?2:0)|(p.dashT>0?4:0)|(p.shoveAnim>0?8:0)|(p.fast>0?16:0)|(p.rag>0?32:0)|(p.heldBy>=0?64:0)|(p.holdP>=0?128:0)|(p.sprint?256:0)|(p.prone>0?512:0),
+      Math.round(p.face*100),Math.round(p.vx*10),Math.round(p.vy*10),p.limbs|(Math.round(p.stam*15)<<4),Math.round(p.z),p.heldBy>=0?Math.round(Math.min(1,p.esc/p.escNeed)*9):0]),
     s:sim.snakes.map(s=>[s.id,encCells(s.segs.filter(([c,r])=>c>=0&&r>=0),sim.cols),s.dir,Math.round((s.stun>0?1:Math.min(1,s.acc))*100),Math.round(effSpeed(sim,s)*100),(s.boss?1:0)|(s.stun>0?2:0)|(s.boosting?4:0)]),
-    a:encCells(sim.apples,sim.cols),w:sim.warns.map(w=>[w.c,w.r,w.d]),ev:sim.evLog.slice(-14),
+    a:encCells(sim.apples,sim.cols),o:encCells(sim.rocks||[],sim.cols),gg:sim.cfg.gang!==false?1:0,w:sim.warns.map(w=>[w.c,w.r,w.d]),ev:sim.evLog.slice(-14),
     bs:B?[B.name,B.color,B.kills,B.owner,B.li,bs?Math.round(bs.meter*100):0,B.sid,B.isBot?1:0]:null};
 }
 function viewFromSnap(s,now){
@@ -949,9 +1050,10 @@ function viewFromSnap(s,now){
   const bossC=s.bs?cleanColor(s.bs[1])||'#58d36b':null;
   return {src:'g'+s.g,cols,rows,W:cols*CELL,H:rows*CELL,phase:s.sp,cd:s.cd,tl:s.tl-(s.sp==='play'&&s.m!=='surv'&&!s.sd?age:0),el:s.el+(s.sp==='play'?age:0),sd:!!s.sd,sdT:s.sdT,mode:s.m,demo:false,
     players:(s.p||[]).map(q=>{const r=ro.get(q[0])||[q[0],'?','#e9ecef',SKINS[0],'',0];const vx=q[5]/10,vy=q[6]/10;
-      return {id:q[0],name:cleanName(r[1],'Player'),color:cleanColor(r[2])||'#e9ecef',skin:SKINS.includes(r[3])?r[3]:SKINS[0],x:q[1]+vx*60*age*0.6,y:q[2]+vy*60*age*0.6,vx,vy,alive:!!(q[3]&1),stun:!!(q[3]&2),dash:!!(q[3]&4),shove:!!(q[3]&8),fast:!!(q[3]&16),face:q[4]/100,owner:r[4],li:r[5]};}),
+      return {id:q[0],name:cleanName(r[1],'Player'),color:cleanColor(r[2])||'#e9ecef',skin:SKINS.includes(r[3])?r[3]:SKINS[0],x:q[1]+vx*60*age*0.6,y:q[2]+vy*60*age*0.6,vx,vy,alive:!!(q[3]&1),stun:!!(q[3]&2),dash:!!(q[3]&4),shove:!!(q[3]&8),fast:!!(q[3]&16),face:q[4]/100,owner:r[4],li:r[5],
+        limbs:q[7]==null?15:(q[7]|0)&15,stam:q[7]==null?1:((q[7]|0)>>4)/15,rag:!!(q[3]&32),held:!!(q[3]&64),holding:!!(q[3]&128),sprint:!!(q[3]&256),prone:!!(q[3]&512),z:q[8]|0,esc:(q[9]|0)/9};}),
     snakes:(s.s||[]).map(q=>({id:q[0],segs:decCells(q[1],cols),dir:q[2]&3,acc:(q[5]&2)?1:Math.min(0.999,q[3]/100+age*q[4]/100),boss:!!(q[5]&1),stun:!!(q[5]&2),boost:!!(q[5]&4),color:(q[5]&1)&&bossC?bossC:SNAKE_COLS[q[0]%SNAKE_COLS.length]})).filter(x=>x.segs.length),
-    apples:decCells(s.a,cols),warns:(s.w||[]).map(w=>({c:w[0],r:w[1],d:w[2]&3})),ev:Array.isArray(s.ev)?s.ev:[],
+    apples:decCells(s.a,cols),rocks:decCells(s.o,cols),gang:s.gg!==0,warns:(s.w||[]).map(w=>({c:w[0],r:w[1],d:w[2]&3})),ev:Array.isArray(s.ev)?s.ev:[],
     boss:s.bs?{name:cleanName(s.bs[0],'Snake'),color:bossC,kills:s.bs[2]|0,owner:s.bs[3],li:s.bs[4]|0,meter:(s.bs[5]|0)/100,sid:s.bs[6],bot:!!s.bs[7]}:null};
 }
 function buildView(now){
@@ -984,7 +1086,7 @@ function onEvent(V,a){
     case 'go':if(!q){banner(V.mode==='boss'?(amBoss(V)?'HUNT!':'RUN!'):'SLITHER!','venom');sfx('go');}break;
     case 'warn':if(!q)sfx('warn');break;
     case 'spawn':if(!q)sfx('hiss');break;
-    case 'kill':{const p=P(a[1]),x=+a[2],y=+a[3];goreKill(V,x,y,a[5]|0,p?p.color:'#ff4d6d',p?p.skin:SKINS[0],a[4]);
+    case 'kill':{const p=P(a[1]),x=+a[2],y=+a[3];goreKill(V,x,y,a[5]|0,p?p.color:'#ff4d6d',p?p.skin:SKINS[0],a[4],a[7]);
       if(q)break;sfx('chomp');sfx('splat');
       const k=a[6]>=0?P(a[6]):null;
       feed(k?`${nm(k)} fed ${nm(p)} to ${snakeName(V,a[4])}`:`${snakeName(V,a[4])} ate ${nm(p)}`);
@@ -997,7 +1099,25 @@ function onEvent(V,a){
     case 'bonk':{const cells=decCells(a[4],V.cols);const col=V.boss?V.boss.color:'#58d36b';goreSnake(V,cells,col);word(a[2]*CELL+8,a[3]*CELL,'OOF!','#ffd23f');if(!q){sfx('bonk');shake(5);}break;}
     case 'shove':{const p=P(a[1]),v=P(a[2]);if(v)dust(v.x,v.y,5);if(!q){sfx('shove');if(v&&isMineOwner(v.owner))vibe(25);if(p&&v&&Math.random()<0.35)word(v.x,v.y-8,pick(['SHOVE!','OI!','BUMP!']),'#e9ecef');}break;}
     case 'swing':if(!q)sfx('swing');break;
-    case 'dash':{const p=P(a[1]);if(p)dust(p.x,p.y+3,4);if(!q)sfx('dash');break;}
+    case 'bite':{const p=P(a[1]),li=a[2]|0,x=+a[3],y=+a[4],d=DIRS[a[6]]||[0,0],col=p?p.color:'#ff4d6d',skin=p?p.skin:SKINS[0];
+      if(S.gore){gib(x,y,li<2?'arm':'leg',col,skin);blood(x,y,S.gore===2?45:22,[-d[1]||0.5,d[0]||0.5],2.8);paintPool(x,y,3);FX.snakeBlood[a[5]]=performance.now()+3000;}
+      else{confetti(x,y,18);}
+      word(x,y-6,pick(['CHOMP!','SNIP!','NOM!','CRUNCH!']),'#ff4d6d');shake(4);
+      if(q)break;sfx('chomp');
+      const k=a[7]>=0?P(a[7]):null,part=li<2?'an arm':'a leg';
+      feed(k?`${nm(k)} fed ${part} of ${nm(p)} to ${snakeName(V,a[5])}`:`${snakeName(V,a[5])} bit off ${part} of ${nm(p)}`);
+      if(p&&isMineOwner(p.owner)){vibe([40,30,80]);const L=(p.limbs==null?15:p.limbs);banner(li<2?'LOST AN ARM':'LOST A LEG','red',L===0?'No limbs left. Get someone to carry you!':li<2?(L&3?'Pushes and throws are weaker now.':'No arms: no pushing or grabbing.'):(L&12?'You hop now. Watch your step.':'No legs: drag yourself with your arms.'),1600);FX.flashT=0.35;}
+      break;}
+    case 'trip':{const x=+a[2],y=+a[3];dust(x,y,6);word(x,y-6,pick(['TRIP!','WHOOPS!','FLOP!']),'#ffd23f');if(!q)sfx('swing');break;}
+    case 'grab':{const p=P(a[1]),v=a[2]>=0?P(a[2]):null;if(!v){if(!q)sfx('swing');break;}
+      word(v.x,v.y-8,pick(['GOTCHA!','GRAB!','UP YOU GO!']),'#e9ecef');if(q)break;sfx('shove');
+      if(isMineOwner(v.owner)){banner('GRABBED','red','Mash any key to break free!',1400);vibe(40);}break;}
+    case 'throw':{const p=P(a[1]),v=P(a[2]);if(v){word(v.x,v.y-8,pick(['YEET!','WHEEE!','AIRMAIL!']),'#ffc93c');dust(v.x,v.y,6);}if(q)break;sfx('dash');
+      if(p&&v&&Math.random()<0.5)feed(`${nm(p)} threw ${nm(v)}`);break;}
+    case 'esc':{const p=P(a[1]);if(p)word(p.x,p.y-8,'BREAK FREE!','#5ee05a');if(!q)sfx('snack');break;}
+    case 'land':dust(+a[2],+a[3],4);break;
+    case 'noarm':{const p=P(a[1]);if(p)word(p.x,p.y-8,'NO ARMS!','#ff8a98');if(!q)sfx('swing');break;}
+    case 'dash':{const p=P(a[1]);if(p){dust(p.x,p.y+3,6);if(Math.random()<0.3)word(p.x,p.y-8,'DIVE!','#4cc9f0');}if(!q)sfx('dash');break;}
     case 'apple':{const x=a[2]*CELL+8,y=a[3]*CELL+8;blood(x,y,8,null,1.5,['#e8484f','#ff8c42','#5ee05a']);if(!q)sfx('crunch');break;}
     case 'snack':{const x=a[2]*CELL+8,y=a[3]*CELL+8;confetti(x,y,8);word(x,y-6,'ZOOM!','#5ee05a');if(!q)sfx('snack');break;}
     case 'sudden':if(!q){banner('SUDDEN DEATH','red','More snakes. Faster snakes.',2200);sfx('sudden');}break;
@@ -1049,6 +1169,13 @@ function render(V){
   ctx.drawImage(floorC,-FR,-FR);
   ctx.drawImage(stain,0,0);
   const t=(performance.now()-tOrigin)/1000;
+  // pillars
+  const RK=V.rocks||[];
+  for(const [c,r] of RK){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(c*CELL+3,r*CELL+4,CELL,CELL);}
+  for(const [c,r] of RK){const x=c*CELL,y=r*CELL;ctx.fillStyle='#000';ctx.fillRect(x-1,y-5,CELL+2,CELL+6);
+    ctx.fillStyle='#3d3352';ctx.fillRect(x,y+CELL-6,CELL,6);ctx.fillStyle='#2c2440';for(let k=2;k<CELL;k+=5)ctx.fillRect(x+k,y+CELL-6,1,6);
+    ctx.fillStyle='#7d6fa3';ctx.fillRect(x,y-4,CELL,CELL-2);ctx.fillStyle='#9c8fc4';ctx.fillRect(x,y-4,CELL,2);ctx.fillRect(x,y-4,2,CELL-2);
+    ctx.fillStyle='#5e5282';ctx.fillRect(x+4,y+1,3,2);ctx.fillRect(x+10,y+5,2,2);ctx.fillRect(x+6,y+8,4,1);}
   // warnings
   for(const w of V.warns){const x=w.c*CELL,y=w.r*CELL,on=Math.floor(t*8)%2;
     ctx.fillStyle=on?'rgba(224,25,63,.85)':'rgba(255,201,60,.6)';ctx.fillRect(x,y,CELL,CELL);
@@ -1060,23 +1187,27 @@ function render(V){
   // floor gibs + dust
   for(const p of FX.parts){if(p.t==='g'&&p.z<1){ctx.save();drawGib(ctx,p,false);ctx.restore();}else if(p.t==='d'){ctx.globalAlpha=Math.max(0,p.life/0.6)*0.6;ctx.fillStyle=p.c;ctx.fillRect(p.x-1,p.y-1,2.5,2.5);ctx.globalAlpha=1;}}
   // player shadows
-  for(const p of V.players){if(!p.alive)continue;const rs=RS.get(p.id);if(!rs)continue;ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(rs.x,rs.y+4,5.5,2.4,0,0,Math.PI*2);ctx.fill();}
+  if(V.phase==='countdown')for(const p of V.players){const rs=RS.get(p.id);if(rs)drawDot(rs.x,rs.y,t);}
+  for(const p of V.players){if(!p.alive)continue;const rs=RS.get(p.id);if(!rs)continue;const k=1/(1+(p.z||0)/8);ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(rs.x,rs.y+3,6.5*k,3*k,0,0,Math.PI*2);ctx.fill();}
   // snakes
   for(const s of V.snakes)drawSnake(V,s,t);
   // players
-  for(const p of V.players){if(!p.alive)continue;drawPlayer(p,RS.get(p.id),t,isMineOwner(p.owner)&&!V.demo);}
+  for(const p of V.players){if(!p.alive||p.held)continue;drawPlayer(p,RS.get(p.id),t,isMineOwner(p.owner)&&!V.demo);}
+  for(const p of V.players){if(!p.alive||!p.held)continue;drawPlayer(p,RS.get(p.id),t,isMineOwner(p.owner)&&!V.demo);}
   // airborne particles
   for(const p of FX.parts){
     if(p.t==='b'){ctx.fillStyle=p.c;ctx.fillRect(p.x-p.s/2,p.y-p.z-p.s/2,p.s,p.s);}
     else if(p.t==='g'&&p.z>=1){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(p.x-2,p.y-1,4,2);ctx.save();drawGib(ctx,p,false);ctx.restore();}
     else if(p.t==='c'){ctx.save();ctx.globalAlpha=Math.min(1,p.life);ctx.translate(p.x,p.y-p.z);ctx.rotate(p.rot);ctx.fillStyle=p.c;ctx.fillRect(-1.5,-1,3,2);ctx.restore();}
   }
+  pixelate();
   // screen-space text
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(S.tags||inGame){
     ctx.textAlign='center';ctx.textBaseline='bottom';
     for(const p of V.players){if(!p.alive)continue;const rs=RS.get(p.id);if(!rs)continue;const [x,y]=T(rs.x,rs.y-9);const me=isMineOwner(p.owner)&&!V.demo;
       if(S.tags){ctx.font='18px VT323, monospace';const w=ctx.measureText(p.name).width+8;ctx.fillStyle='rgba(11,9,18,.7)';ctx.fillRect(x-w/2,y-17,w,16);ctx.fillStyle=me?'#fff':p.color;ctx.fillText(p.name,x,y);}
+      if(me&&inGame&&p.stam!=null&&(p.stam<0.99||p.sprint)){const [bx,byy]=T(rs.x,rs.y+9),bw=30,bh=5;ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx-bw/2-1,byy-1,bw+2,bh+2);ctx.fillStyle=p.stam<0.22?'#ff5050':'#4cc9f0';ctx.fillRect(bx-bw/2,byy,bw*clamp(p.stam,0,1),bh);}
       if(me&&S.halo&&inGame){const by=y-(S.tags?20:2)+Math.sin(t*6)*2;ctx.fillStyle=p.color;ctx.beginPath();ctx.moveTo(x-6,by-8);ctx.lineTo(x+6,by-8);ctx.lineTo(x,by);ctx.closePath();ctx.fill();ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();ctx.font='10px "Press Start 2P", monospace';ctx.fillStyle='#fff';ctx.fillText('YOU',x,by-10);}}
     if(V.boss&&S.tags){const s=V.snakes.find(x=>x.id===V.boss.sid);if(s&&s.segs.length){const h=snakeHead(s);const [x,y]=T(h[0],h[1]-12);ctx.font='18px VT323, monospace';const label=V.boss.name+(amBoss(V)?' (you)':'');const w=ctx.measureText(label).width+8;ctx.fillStyle='rgba(11,9,18,.75)';ctx.fillRect(x-w/2,y-17,w,16);ctx.fillStyle=V.boss.color;ctx.fillText(label,x,y);}}
   }
@@ -1116,30 +1247,44 @@ function drawSnake(V,s,t){
   ctx.restore();
   if(s.stun){for(let k=0;k<3;k++){const a=t*6+k*2.1;ctx.fillStyle='#ffd23f';ctx.fillRect(h[0]+Math.cos(a)*9-1,h[1]-10+Math.sin(a)*3-1,2.5,2.5);}}
 }
-function drawPlayer(p,rs,t,me){
-  if(!rs)return;const x=rs.x,y=rs.y,f=p.face,hair=HAIRS[p.id%HAIRS.length];
-  if(p.dash){ctx.globalAlpha=0.3;ctx.fillStyle=p.color;for(let k=1;k<=3;k++){ctx.beginPath();ctx.arc(x-Math.cos(f)*k*4,y-Math.sin(f)*k*4,4.5-k*0.6,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}
-  if(me&&S.halo){ctx.strokeStyle=p.color;ctx.globalAlpha=0.5+0.3*Math.sin(t*5);ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(x,y+2,9,6,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
+const pxCv=document.createElement('canvas'),pxg=pxCv.getContext('2d');
+function pixelate(){ // arcade look: shrink the frame, then blow it back up with hard edges
+  const k=Math.round((S.pix|0)*dpr);if(k<2)return;const w=Math.ceil(cv.width/k),h=Math.ceil(cv.height/k);
+  if(pxCv.width!==w||pxCv.height!==h){pxCv.width=w;pxCv.height=h;}
+  pxg.imageSmoothingEnabled=true;pxg.clearRect(0,0,w,h);pxg.drawImage(cv,0,0,w,h);
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(pxCv,0,0,w,h,0,0,w*k,h*k);ctx.restore();}
+function drawDot(x,y,t){const pulse=0.5+0.5*Math.sin(t*6);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(x+1,y+2,PR+4,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#6e0b16';ctx.beginPath();ctx.arc(x,y,PR+4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#e0263b';ctx.beginPath();ctx.arc(x,y,PR+3,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle=`rgba(255,120,130,${(0.35+0.4*pulse).toFixed(2)})`;ctx.lineWidth=1;ctx.beginPath();ctx.arc(x,y,PR+5+pulse*2,0,Math.PI*2);ctx.stroke();}
+function drawPlayer(p,rs,t,me){ // same little people as Rack Attack, at this arena's scale
+  if(!rs)return;const L=p.limbs==null?15:p.limbs,legs=((L>>2)&1)+((L>>3)&1),hair=HAIRS[p.id%HAIRS.length],z=p.z||0;
+  const x=rs.x,y=rs.y-z*0.8,tumbling=!!p.rag,held=!!p.held,holding=!!p.holding,pushing=!!p.shove,prone=!!(p.prone||p.dash);
+  if(me&&S.halo&&!held){ctx.strokeStyle=p.color;ctx.globalAlpha=0.5+0.3*Math.sin(t*5);ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(rs.x,rs.y+2,10,7,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;}
   if(p.fast&&Math.random()<0.4)FX.parts.push({t:'d',x:x+rand(-4,4),y:y+rand(-4,4),z:1,vx:0,vy:-0.2,vz:0,c:'#5ee05a',life:0.4});
-  ctx.save();ctx.translate(x,y);ctx.rotate(f);
-  const sw=Math.sin(rs.ph)*2.2;
-  ctx.fillStyle='#1b1b1b';ctx.fillRect(sw-1.5,-3.2,3,2);ctx.fillRect(-sw-1.5,1.2,3,2);
-  // arms
-  ctx.fillStyle=p.skin;
-  if(p.shove){ctx.fillRect(3,-4,5,1.8);ctx.fillRect(3,2.2,5,1.8);ctx.fillRect(7,-4.4,2,2.4);ctx.fillRect(7,2,2,2.4);}
-  else if(p.stun){const w=Math.sin(t*30)*2;ctx.fillRect(-1+w,-7,2,2);ctx.fillRect(-1-w,5,2,2);}
-  else{ctx.fillRect(-sw-1,-6.5,2.4,2.4);ctx.fillRect(sw-1,4.1,2.4,2.4);}
-  // shoulders
-  ctx.fillStyle='#000';ctx.beginPath();ctx.ellipse(0,0,3.6,5.6,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=p.color;ctx.beginPath();ctx.ellipse(0,0,2.8,4.8,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=shade(p.color,-0.3);ctx.fillRect(-2.6,-0.5,1.4,1);
-  // head
-  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(0.6,0,3.4,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=p.skin;ctx.beginPath();ctx.arc(0.6,0,2.7,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle=hair;ctx.beginPath();ctx.arc(0.1,0,2.7,Math.PI*0.55,Math.PI*1.45);ctx.fill();
-  ctx.fillStyle='#000';ctx.fillRect(2.2,-1.4,0.9,0.9);ctx.fillRect(2.2,0.5,0.9,0.9);
+  if(p.sprint&&Math.random()<0.35)FX.parts.push({t:'d',x:rs.x-Math.cos(p.face)*5,y:rs.y-Math.sin(p.face)*5+2,z:1,vx:-Math.cos(p.face)*0.3,vy:-Math.sin(p.face)*0.3,vz:0,c:'#cfc6e0',life:0.35,max:0.6});
+  if(S.gore&&S.stains&&L!==15&&Math.random()<0.06)paintStain(rs.x+rand(-2,2),rs.y+rand(-2,2),1);
+  const walk=rs.ph*0.75,wild=tumbling||held||z>1,crawl=legs===0&&!wild&&!prone,sw=(wild||prone)?0:Math.sin(walk);
+  const ink='#1a1310',col=p.color,skin=p.skin;
+  ctx.save();ctx.translate(x,y);
+  if(held){const k=0.6+(p.esc||0)*1.4;ctx.translate(Math.sin(t*38+p.id)*k,Math.cos(t*45+p.id)*k);}
+  const s=0.58*(1+z/30);ctx.scale(s,s);
+  ctx.rotate(tumbling?p.face+t*(p.id%2?13:-13):p.face);if(prone)ctx.scale(1.2,0.92);
+  const E=(ex,ey,rx,ry)=>{ctx.beginPath();ctx.ellipse(ex,ey,rx,ry,0,0,Math.PI*2);ctx.fill();};
+  const feet=(wild||prone)?[[-9.5,-5.5],[-9.5,5.5]]:legs===1?[[Math.sin(walk)*2,-4.6],[Math.sin(walk)*2,4.6]]:[[sw*5,-4.6],[-sw*5,4.6]];
+  ctx.fillStyle=ink;for(let i=0;i<2;i++)if(L&(4<<i))E(feet[i][0],feet[i][1],3.6,2.3);
+  let a1,a2;
+  if(pushing){a1=[11.5,-6];a2=[11.5,6];}else if(holding){a1=[8,-8.5];a2=[8,8.5];}else if(wild){const w=Math.sin(t*22+p.id)*3;a1=[w,-13];a2=[-w,13];}
+  else if(prone){a1=[13,-7];a2=[13,7];}else if(crawl){const c=Math.sin(walk*0.7);a1=[8+c*5,-10];a2=[8-c*5,10];}else{a1=[-sw*4.5,-11];a2=[sw*4.5,11];}
+  ctx.strokeStyle=ink;ctx.lineWidth=1.4;
+  [a1,a2].forEach((a,i)=>{if(!(L&(1<<i)))return;ctx.fillStyle=skin;ctx.beginPath();ctx.arc(a[0],a[1],3.1,0,Math.PI*2);ctx.fill();ctx.stroke();});
+  ctx.fillStyle=col;ctx.beginPath();ctx.ellipse(0,0,6.6,10.6,0,0,Math.PI*2);ctx.fill();ctx.lineWidth=1.6;ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,.15)';E(-1.6,0,4,8);
+  for(let i=0;i<4;i++){if(L&(1<<i))continue;const side=i%2?1:-1;ctx.fillStyle=S.gore?'#9b1022':'#e9ecef';if(i<2)E(0.5,side*9.4,2.4,1.9);else E(-4.6,side*4.2,2,1.7);}
+  ctx.fillStyle=skin;ctx.beginPath();ctx.arc(1.4,0,6.3,0,Math.PI*2);ctx.fill();ctx.lineWidth=1.4;ctx.stroke();
+  ctx.fillStyle=hair;ctx.beginPath();ctx.arc(-0.7,0,5.9,0,Math.PI*2);ctx.fill();
   ctx.restore();
-  if(p.stun){for(let k=0;k<3;k++){const a=t*7+k*2.1;ctx.fillStyle='#ffd23f';ctx.fillRect(x+Math.cos(a)*6-1,y-7+Math.sin(a)*2-1,2,2);}}
+  if(p.stun&&!tumbling){for(let k=0;k<3;k++){const a=t*7+k*2.1;ctx.fillStyle='#ffd23f';ctx.fillRect(x+Math.cos(a)*6-1,y-7+Math.sin(a)*2-1,2,2);}}
 }
 function updateRS(V,dt){
   if(!V)return;const client=app.role==='client'&&!V.demo;
@@ -1169,12 +1314,15 @@ function updateHUD(V){
   const boss=amBoss(V);meterEl.hidden=!boss;if(boss)meterEl.firstElementChild.style.width=Math.round(V.boss.meter*100)+'%';
   const key=V.players.map(p=>p.id+(p.alive?'a':'d')).join(',')+(V.boss?'|'+V.boss.name:'');
   if(key!==chipsKey){chipsKey=key;
-    let h='';if(V.boss)h+=`<div class="chip snk${boss?' me':''}" style="--c:${V.boss.color};--mc:${V.boss.color}"><i></i><span>&#128013; ${escH(V.boss.name)}</span></div>`;
+    let h='';if(V.boss)h+=`<div class="chip snk${boss?' me':''}" style="--c:${V.boss.color};--mc:${V.boss.color}"><i></i><span>${escH(V.boss.name)}</span></div>`;
     for(const p of V.players){const me=isMineOwner(p.owner);h+=`<div class="chip${p.alive?'':' dead'}${me?' me':''}" style="--c:${p.color};--mc:${p.color}"><i></i><span>${escH(p.name)}</span></div>`;}
     chipsEl.innerHTML=h;}
   let hint='';
   const mine=V.players.filter(p=>isMineOwner(p.owner));
-  if(boss)hint='You are the snake! Steer with your move keys, hold dash to boost. Eat them all!';
+  const meA=mine.find(p=>p.alive);
+  if(boss)hint='You are the snake! Steer with your move keys, hold dive to boost. Eat them all!';
+  else if(meA&&meA.held&&V.phase==='play')hint='Grabbed! Mash any key to break free.';
+  else if(meA&&meA.limbs===0&&V.phase==='play')hint='No limbs left. Get someone to carry you (or just pray).';
   else if(app.role==='client'&&!mine.length&&!boss)hint='Spectating. You will join next round.';
   else if(V.mode==='boss'&&V.phase!=='over'&&mine.some(p=>p.alive))hint='Stay alive until the timer runs out. Lure the snake into walls!';
   else if(mine.length&&mine.every(p=>!p.alive)&&V.phase==='play')hint='You got eaten. Watch the carnage.';
@@ -1190,7 +1338,7 @@ function show(name){app.scr=name;for(const s of SCREENS)$('#scr-'+s).hidden=s!==
   const card=name!=='none'&&$('#scr-'+name);if(card){const f=card.querySelector('.btn.primary,.btn');if(f&&!('ontouchstart' in window))setTimeout(()=>{try{f.focus({preventScroll:true});}catch(e){}},30);}}
 function updateTouch(){const want=S.touch==='on'||(S.touch==='auto'&&matchMedia('(pointer:coarse)').matches);
   $('#touch').hidden=!(want&&app.ph==='game'&&app.scr==='none');
-  const V=lastView;const boss=amBoss(V);$('#tbShove').hidden=boss;$('#tbDash').textContent=boss?'BOOST':'DASH';}
+  const V=lastView;const boss=amBoss(V);$('#tbShove').hidden=boss;$('#tbRun').hidden=boss;$('#tbGrab').hidden=boss||!(V&&V.gang);$('#tbDash').textContent=boss?'BOOST':'DIVE';}
 function toast(msg){const t=$('#toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3200);}
 function seg(el,val){el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===String(val))));}
 function bindSeg(el,fn){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;audioInit();fn(b.dataset.v);});}
@@ -1226,7 +1374,7 @@ $('#btnHelp').onclick=()=>{app.back='menu';show('help');};
 $('#btnHelpBack').onclick=()=>show(app.back);
 
 // lobby
-const MODE_DESC={br:'Free for all. Snakes keep arriving. Shove your friends into their mouths. Last one standing wins.',
+const MODE_DESC={br:'Free for all. Snakes keep arriving. Push and throw your friends into their mouths. Last one standing wins.',
   surv:'Everyone on the same side. Survive as long as you can while the snakes multiply.',
   boss:'One player is the snake and hunts everyone else. Runners win if anyone is alive when the timer ends.'};
 function curLobby(){
@@ -1253,6 +1401,7 @@ function renderLobby(){
   $('#btnAddLocal').textContent=app.localN>1?'– Remove player 2':'+ Player 2 (same keyboard)';
   $('#btnAddBot').hidden=!host;$('#btnAddBot').disabled=n>=8;
   $('#btnStart').hidden=!host;
+  seg($('#cfgGang'),cfg.gang===false?'0':'1');seg($('#cfgSense'),cfg.sense||'normal');seg($('#cfgObs'),cfg.obs||'off');
   seg($('#cfgMode'),cfg.mode);seg($('#cfgTimer'),cfg.timer);seg($('#cfgBtimer'),cfg.btimer);seg($('#cfgDiff'),cfg.diff);seg($('#cfgSize'),cfg.size);
   $('#modeDesc').textContent=MODE_DESC[cfg.mode]||'';
   $('#rowTimer').hidden=cfg.mode!=='br';$('#rowBtimer').hidden=cfg.mode!=='boss';$('#rowBoss').hidden=cfg.mode!=='boss';
@@ -1272,6 +1421,9 @@ bindSeg($('#cfgTimer'),v=>setCfg('timer',+v));
 bindSeg($('#cfgBtimer'),v=>setCfg('btimer',+v));
 bindSeg($('#cfgDiff'),v=>setCfg('diff',v));
 bindSeg($('#cfgSize'),v=>setCfg('size',v));
+bindSeg($('#cfgGang'),v=>setCfg('gang',v==='1'));
+bindSeg($('#cfgSense'),v=>setCfg('sense',v));
+bindSeg($('#cfgObs'),v=>setCfg('obs',v));
 bindSeg($('#cfgBoss'),v=>setCfg('boss',v));
 $('#btnCopy').onclick=()=>{const txt='Join my Slither Slaughter lobby with code '+app.code;
   try{navigator.clipboard.writeText(txt).then(()=>toast('Invite copied'),()=>toast('Code: '+app.code));}catch(e){toast('Code: '+app.code);}};
@@ -1305,7 +1457,7 @@ function showResults(){
   $('#resSub').textContent=sub;
   $('#resAwards').innerHTML=(r.awards||[]).map(a=>`<div>${escH(a)}</div>`).join('');
   let h='<tr><th>#</th><th>Name</th><th>Survived</th><th>Fed</th><th>Shoves</th></tr>';
-  if(r.boss)h+=`<tr class="snk"><td>&#128013;</td><td><span class="sq" style="--c:${cleanColor(r.boss.color)||'#58d36b'}"></span>${escH(cleanName(r.boss.name,'Snake'))}</td><td colspan="3">ate ${r.boss.ate|0}</td></tr>`;
+  if(r.boss)h+=`<tr class="snk"><td>SNK</td><td><span class="sq" style="--c:${cleanColor(r.boss.color)||'#58d36b'}"></span>${escH(cleanName(r.boss.name,'Snake'))}</td><td colspan="3">ate ${r.boss.ate|0}</td></tr>`;
   for(const x of r.rows||[])h+=`<tr><td>${x.place}</td><td><span class="sq" style="--c:${cleanColor(x.color)||'#e9ecef'}"></span>${escH(cleanName(x.name,'Player'))}${x.alive?' &#9733;':''}</td><td>${fmtUp(x.surv)}</td><td>${x.fed|0}</td><td>${x.shoves|0}</td></tr>`;
   $('#resTable').innerHTML=h;
   const host=app.role!=='client';$('#resBtns').hidden=!host;$('#resWait').hidden=host;
@@ -1326,12 +1478,13 @@ $('#btnPauseHelp').onclick=()=>{app.back='pause';show('help');};
 $('#btnQuit').onclick=()=>{if(app.role==='offline'){app.ph='lobby';app.sim=null;app.paused=false;show('lobby');renderLobby();}else leaveToMenu();};
 
 // settings
-function syncSettingsUI(){seg($('#sGore'),S.gore);seg($('#sParticles'),S.particles);seg($('#sShake'),S.shake);seg($('#sHalo'),S.halo?1:0);seg($('#sTouch'),S.touch);
+function syncSettingsUI(){seg($('#sPix'),S.pix|0);seg($('#sGore'),S.gore);seg($('#sParticles'),S.particles);seg($('#sShake'),S.shake);seg($('#sHalo'),S.halo?1:0);seg($('#sTouch'),S.touch);
   $('#sStains').checked=S.stains;$('#sCrt').checked=S.crt;$('#sTags').checked=S.tags;$('#sComic').checked=S.comic;$('#sVibe').checked=S.vibe;
   $('#sSfx').value=S.sfx;$('#oSfx').textContent=S.sfx+'%';$('#sMusic').value=S.music;$('#oMusic').textContent=S.music+'%';
   $('#crt').hidden=!S.crt;applyVol();updateTouch();}
 function openSettings(){syncSettingsUI();show('settings');}
 bindSeg($('#sGore'),v=>{S.gore=+v;saveS();syncSettingsUI();});
+bindSeg($('#sPix'),v=>{S.pix=+v;saveS();syncSettingsUI();});
 bindSeg($('#sParticles'),v=>{S.particles=+v;saveS();syncSettingsUI();});
 bindSeg($('#sShake'),v=>{S.shake=+v;saveS();syncSettingsUI();shake(6);});
 bindSeg($('#sHalo'),v=>{S.halo=v==='1';saveS();syncSettingsUI();});
@@ -1360,10 +1513,10 @@ function feedInputs(sim){
   const src=(owner,li)=>{
     if(owner==='local')return localIn[li]||null;
     const st=toks.get(owner);if(!st)return null;
-    const bits=Array.isArray(st.in)?(st.in[li]|0)&63:0,pc=Array.isArray(st.pc)&&Array.isArray(st.pc[li])?st.pc[li]:[0,0];
-    return {bits,ca:pc[0]|0,cb:pc[1]|0};};
+    const bits=Array.isArray(st.in)?(st.in[li]|0)&255:0,pc=Array.isArray(st.pc)&&Array.isArray(st.pc[li])?st.pc[li]:[0,0,0];
+    return {bits,ca:pc[0]|0,cb:pc[1]|0,cc:pc[2]|0};};
   for(const p of sim.players){if(p.isBot)continue;const i=src(p.owner,p.li);
-    if(i)p.inp={bits:i.bits,ca:i.ca,cb:i.cb};
+    if(i)p.inp={bits:i.bits,ca:i.ca,cb:i.cb,cc:i.cc};
     else if(p.owner!=='local'&&p.alive&&app.role==='host'&&sim.phase==='play'){p.alive=false;p.deathT=sim.elapsed;ev(sim,'left',p.id);}}
   if(sim.boss&&!sim.boss.isBot){const i=src(sim.boss.owner,sim.boss.li);sim.boss.inp=i?{bits:i.bits}:{bits:0};}
 }
@@ -1378,7 +1531,7 @@ function hostSend(now){
 function clientSend(now){
   if(!app.net)return;
   const pl=[{n:prof.name,c:prof.color,s:prof.skin}];if(app.localN>1)pl.push({n:prof.p2name,c:p2Color(),s:prof.p2skin});
-  const o={tok:app.tok,pl,in:localIn.slice(0,app.localN).map(x=>x.bits),pc:localIn.slice(0,app.localN).map(x=>[x.ca,x.cb])};
+  const o={tok:app.tok,pl,in:localIn.slice(0,app.localN).map(x=>x.bits),pc:localIn.slice(0,app.localN).map(x=>[x.ca,x.cb,x.cc])};
   const str=JSON.stringify(o);if(str===app.lastCS||now-app.lastCSt<40)return;app.lastCS=str;app.lastCSt=now;app.net.send(o);
 }
 let lobbyTick=0;
@@ -1406,6 +1559,7 @@ function frame(now){
   if(FX.flashT>0){FX.flashT-=dt;$('#redflash').style.opacity=S.gore?Math.min(1,FX.flashT*2):0;}else $('#redflash').style.opacity=0;
   requestAnimationFrame(frame);
 }
+window.__ss={app,S,localIn,get V(){return lastView;},createSim,stepSim,startGame,FX};
 show('menu');
 requestAnimationFrame(frame);
 })();

@@ -29,7 +29,6 @@ body{background:var(--night);color:var(--ink);font-family:var(--body);font-size:
 .plate.on{background:var(--c,var(--gold));color:#0b0618;text-shadow:none}
 .badge{position:absolute;transform:translate(-50%,-100%);font-family:var(--display);font-size:8px;line-height:1;color:#0b0618;background:var(--lime);border:2px solid #000;padding:4px 5px 3px;white-space:nowrap;box-shadow:2px 2px 0 #000}
 .tag{position:absolute;left:0;top:0;font-family:var(--body);line-height:1;padding:0 4px 1px;background:rgba(7,4,15,.82);border:1px solid #000;white-space:nowrap;color:var(--c,var(--ink));will-change:transform}
-.tag.me{color:var(--gold);font-family:var(--display);font-size:8px!important;padding:3px 4px 2px}
 #sign{position:absolute;margin:0;transform:translateX(-50%);font-family:var(--neon);font-weight:400;text-align:center;line-height:1.04;letter-spacing:.02em;white-space:nowrap}
 #sign .a{display:block;color:#dcfdff;text-shadow:0 0 2px #fff,0 0 7px var(--cyan),0 0 16px var(--cyan),0 0 30px rgba(45,226,230,.55)}
 #sign .b{display:block;color:#ffe2f2;text-shadow:0 0 2px #fff,0 0 7px var(--pink),0 0 16px var(--pink),0 0 30px rgba(255,63,164,.55)}
@@ -625,30 +624,29 @@ function standAt(sp,i){
   const half=GAMES[sp.game].kind==='pool'?73:69,side=i%2?1:-1,row=Math.floor(i/2);return [x+side*half,y-4+row*13,false];
 }
 function syncCrowd(t,dt){
-  const want=[{key:'me',name:prof.name,col:prof.color,at:null,me:true,party:!!PARTY.code}];
+  const want=[]; // other visitors only: you don't get a figure of your own on the floor
   for(const p of peersList){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};if(typeof pr.n!=='string')continue;
     const at=typeof pr.at==='string'&&GAMES[pr.at]&&spotOf(pr.at)?pr.at:null;
     want.push({key:p.peer,name:cleanName(pr.n,'Guest'),col:isHex(pr.c)?pr.c:'#e9ecef',at,party:!!PARTY.code&&pr.p===PARTY.code});}
   const groups=new Map(),seen=new Set();
   for(const w of want){seen.add(w.key);let a=crowd.get(w.key);
-    if(!a){a={x:L.spawn[0],y:L.spawn[1],walk:0,step:0,lab:null};if(w.me){a.x=L.spawn[0]+(L===LAYOUTS.land?20:0);a.y=L.aisle[1]-2;}crowd.set(w.key,a);}
+    if(!a){a={x:L.spawn[0],y:L.spawn[1],walk:0,step:0,lab:null};crowd.set(w.key,a);}
     Object.assign(a,w,avatarLook(w.name));
     if(w.at){const n=groups.get(w.at)||0;groups.set(w.at,n+1);const [tx,ty,back]=standAt(spotOf(w.at),n);a.tx=tx;a.ty=ty;a.back=back;}
-    else if(w.me){a.tx=L.spawn[0]+(L===LAYOUTS.land?20:-34);a.ty=L.aisle[1]-2;a.back=false;}
     else{const h=hash(w.key);a.tx=L.W*(0.1+0.8*((h%1000)/1000))+Math.sin(t*0.22+h)*14;a.ty=L.aisle[0]+((h>>10)%100)/100*(L.aisle[1]-L.aisle[0]);a.back=false;}
   }
   for(const [k,a] of crowd)if(!seen.has(k)){if(a.lab)a.lab.remove();crowd.delete(k);}
   for(const a of crowd.values()){const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy),v=46*dt;
     if(d>0.6){const k=Math.min(1,v/d);a.x+=dx*k;a.y+=dy*k;a.walk+=v;a.step=Math.floor(a.walk/3)%4===1?1:Math.floor(a.walk/3)%4===3?2:0;if(Math.abs(dx)>Math.abs(dy))a.back=false;}else a.step=0;}
   // badges: how many other people are at each machine
-  const cnt={};for(const a of crowd.values())if(!a.me&&a.at)cnt[a.at]=(cnt[a.at]||0)+1;
+  const cnt={};for(const a of crowd.values())if(a.at)cnt[a.at]=(cnt[a.at]||0)+1;
   for(const id in GAMES){const b=badgeEl[id];if(!b)continue;const n=cnt[id]||0,txt=n?n+' PLAYING':'';if(b.textContent!==txt){b.textContent=txt;b.hidden=!n;}}
 }
 function placeTags(){
   const host=$('#tags'),fs=Math.max(13,Math.round(6*S))+'px';
   for(const a of crowd.values()){
-    if(!a.lab){a.lab=document.createElement('div');a.lab.className='tag'+(a.me?' me':'');host.appendChild(a.lab);}
-    const txt=a.me?'YOU':a.name;if(a.lab.textContent!==txt)a.lab.textContent=txt;
+    if(!a.lab){a.lab=document.createElement('div');a.lab.className='tag';host.appendChild(a.lab);}
+    const txt=a.name;if(a.lab.textContent!==txt)a.lab.textContent=txt;
     a.lab.style.setProperty('--c',a.col);a.lab.style.fontSize=fs;a.lab.classList.toggle('party',!!a.party);
     a.lab.style.transform=`translate(${Math.round(X(a.x))}px,${Math.round(Y(a.y-15))}px) translate(-50%,-100%)`;
   }
