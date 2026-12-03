@@ -271,6 +271,7 @@ body.touchui .chip span{display:none}
       <div class="cfg-row" hidden><span class="lbl">Lives each</span><div class="seg" id="cfgLives"><button data-v="1">1</button><button data-v="3">3</button><button data-v="5">5</button></div></div>
       <div class="cfg-row" id="rowTimer"><span class="lbl">Timer before sudden death</span><div class="seg" id="cfgTimer"><button data-v="60">1:00</button><button data-v="90">1:30</button><button data-v="120">2:00</button><button data-v="180">3:00</button><button data-v="300">5:00</button></div></div>
       <div class="cfg-row"><span class="lbl">Robot skill</span><div class="seg" id="cfgDiff"><button data-v="chill">Chill</button><button data-v="normal">Pro</button><button data-v="chaos">Unhinged</button></div></div>
+      <div class="cfg-row"><span class="lbl">Puck path warning</span><div class="seg" id="cfgPath"><button data-v="full">Full path</button><button data-v="short">First bounce</button><button data-v="off">Off (brave)</button></div></div>
       <div class="cfg-row"><span class="lbl">Table size</span><div class="seg" id="cfgSize"><button data-v="s">Pub</button><button data-v="m">Arcade</button><button data-v="l">Tournament</button></div></div>
       <div class="cfg-row"><span class="lbl">Floor</span><div class="seg" id="cfgIce"><button data-v="1">Icy (everyone slides)</button><button data-v="0">Grippy</button></div></div>
       <div class="cfg-row"><span class="lbl">Chaos events</span><div class="seg" id="cfgChaos"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
@@ -287,7 +288,6 @@ body.touchui .chip span{display:none}
     <h2>Settings</h2>
     <p class="muted">Changes show up live on the table behind this panel.</p>
     <div class="set"><label for="sPixel"><span class="lbl">Pixel size</span><output id="oPixel"></output></label><input type="range" id="sPixel" min="1" max="6" step="1"></div>
-    <div class="set"><span class="lbl">Shot warning</span><div class="seg" id="sPreview"><button data-v="full">Full path</button><button data-v="short">First bounce</button><button data-v="off">Off (brave)</button></div></div>
     <div class="set"><span class="lbl">Gore</span><div class="seg" id="sGore"><button data-v="0">Off (confetti)</button><button data-v="1">Messy</button><button data-v="2">Extreme</button></div></div>
     <div class="set"><span class="lbl">Particles</span><div class="seg" id="sParticles"><button data-v="0">Low</button><button data-v="1">Medium</button><button data-v="2">High</button></div></div>
     <div class="set"><span class="lbl">Screen shake</span><div class="seg" id="sShake"><button data-v="0">Off</button><button data-v="1">Gentle</button><button data-v="2">Full</button></div></div>
@@ -412,7 +412,7 @@ function angLerp(a,b,t){let d=b-a;while(d>Math.PI)d-=Math.PI*2;while(d<-Math.PI)
 /* =========================================================
    settings
    ========================================================= */
-const DEF={gore:1,pixel:2,preview:'full',particles:1,shake:2,crt:true,palette:'classic',tags:true,comic:true,talk:true,sfx:70,music:40,touch:'auto',halo:true,vibe:true};
+const DEF={gore:1,pixel:2,particles:1,shake:2,crt:true,palette:'classic',tags:true,comic:true,talk:true,sfx:70,music:40,touch:'auto',halo:true,vibe:true};
 const S=Object.assign({},DEF,store.get('settings',{}));
 if(!S.pxv){S.pixel=Math.max(S.pixel|0,2);S.pxv=1;} // the pixel filter is part of the look now // small screens: keep the table sharp
 const saveS=()=>store.set('settings',S);
@@ -1073,7 +1073,7 @@ function botInput(sim,p){
 function buildSnap(sim){
   const s={ph:'game',gid:sim.gid,t:r3(sim.time),sm:sim.slowmo>0?0.3:1,W:sim.W,H:sim.H,gw:sim.gw,
     m:{mo:sim.cfg.mode,phs:sim.phase,cd:r1(sim.countdown),tl:r1(sim.timeLeft),sd:sim.sudden?1:0,el:r1(sim.elapsed),sc:sim.score.slice(),ss:sim.sets.slice(),
-       al:sim.players.filter(p=>!p.out).length,n:sim.players.length,w:sim.winner,e:sim.event?[EVENTS.indexOf(sim.event.k),r2(sim.event.t/sim.event.tMax)]:0,lv:sim.cfg.lives|0,ic:sim.cfg.ice?1:0},
+       al:sim.players.filter(p=>!p.out).length,n:sim.players.length,w:sim.winner,e:sim.event?[EVENTS.indexOf(sim.event.k),r2(sim.event.t/sim.event.tMax)]:0,lv:sim.cfg.lives|0,ic:sim.cfg.ice?1:0,pa:{short:1,off:2}[sim.cfg.path]|0},
     k:[],ml:[],a:[],p:[],ro:[],ev:[]};
   for(const q of sim.pucks)s.k.push([q.id,r1(q.x),r1(q.y),r2(q.vx),r2(q.vy),r1(q.r),q.held>=0?1:0]);
   for(const m of sim.mallets){
@@ -1283,7 +1283,7 @@ async function roomJoin(code,hooks){
 /* =========================================================
    APP STATE
    ========================================================= */
-const app={ph:'menu',role:null,net:null,code:'',cfg:{mode:'br',lives:3,timer:120,diff:'normal',size:'m',chaos:1,ff:1,ice:1},
+const app={ph:'menu',role:null,net:null,code:'',cfg:{mode:'br',lives:3,timer:120,diff:'normal',size:'m',chaos:1,ff:1,ice:1,path:'full'},
   roster:[],bots:[],nextId:1,localN:1,lob:null,sim:null,snap:null,res:null,paused:false,evSeq:1,gid:0,
   lastK:new Map(),lastSend:0,lastClientSend:0,lastClientStr:'',back:'menu',scr:'menu'};
 const prof={name:cleanName(store.get('name',pick(FUNNY)),'Player'),color:cleanColor(store.get('color',null))||pick(COLORS),
@@ -1750,9 +1750,10 @@ function drawRails(v,pal,now){
   ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=4;ctx.strokeRect(-2,-2,W+4,H+4);
 }
 function drawAims(v,pal,now){
-  if(S.preview==='off')return;
+  const pv=v.m?v.m.pa|0:0; // 0 full path, 1 first bounce, 2 off (a game setting from the host)
+  if(pv===2)return;
   for(const a of v.aims){
-    let pts=a.pts;if(!pts||pts.length<4)continue;if(S.preview==='short'&&pts.length>6)pts=pts.slice(0,6);
+    let pts=a.pts;if(!pts||pts.length<4)continue;if(pv===1&&pts.length>6)pts=pts.slice(0,6);
     const tg=a.tid?v.players.find(p=>p.id===a.tid):null,hunt=!!tg,col=hunt?'#ff1f1f':a.side?pal.blue:pal.red,line=hunt?'#ff2b2b':pal.aim,blink=Math.floor(now/1000*(5+a.f*14))%2===0;
     ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
     const path=()=>{ctx.beginPath();ctx.moveTo(pts[0],pts[1]);for(let i=2;i+1<pts.length;i+=2)ctx.lineTo(pts[i],pts[i+1]);};
@@ -2087,7 +2088,7 @@ function renderLobby(){
   $('#btnAddLocal').disabled=app.localN<2&&L.pl.length>=8;
   const cfg=L.cfg||app.cfg;
   const setSeg=(id,val)=>{for(const b of $(id).querySelectorAll('button')){b.setAttribute('aria-pressed',String(b.dataset.v===String(val)));b.disabled=!host;}};
-  setSeg('#cfgMode',cfg.mode);setSeg('#cfgLives',cfg.lives);setSeg('#cfgTimer',cfg.timer);setSeg('#cfgDiff',cfg.diff);setSeg('#cfgSize',cfg.size);setSeg('#cfgChaos',cfg.chaos?1:0);setSeg('#cfgFF',cfg.ff?1:0);setSeg('#cfgIce',cfg.ice?1:0);
+  setSeg('#cfgMode',cfg.mode);setSeg('#cfgLives',cfg.lives);setSeg('#cfgTimer',cfg.timer);setSeg('#cfgDiff',cfg.diff);setSeg('#cfgSize',cfg.size);setSeg('#cfgChaos',cfg.chaos?1:0);setSeg('#cfgFF',cfg.ff?1:0);setSeg('#cfgIce',cfg.ice?1:0);setSeg('#cfgPath',cfg.path||'full');
   $('#rowTimer').hidden=cfg.mode!=='br';$('#rowFF').hidden=cfg.mode!=='surv';
   $('#modeDesc').textContent=MODE_DESC[cfg.mode]||'';
   $('#btnStart').hidden=!host;
@@ -2102,7 +2103,8 @@ if(![1,3,5].includes(app.cfg.lives))app.cfg.lives=3;
 if(![60,90,120,180,300].includes(app.cfg.timer))app.cfg.timer=120;
 if(!DIFF[app.cfg.diff])app.cfg.diff='normal';
 if(!SIZES[app.cfg.size])app.cfg.size='m';
-segHandler('#cfgMode','mode',v=>v);segHandler('#cfgLives','lives',v=>+v);segHandler('#cfgTimer','timer',v=>+v);segHandler('#cfgDiff','diff',v=>v);segHandler('#cfgSize','size',v=>v);segHandler('#cfgChaos','chaos',v=>+v);segHandler('#cfgFF','ff',v=>+v);segHandler('#cfgIce','ice',v=>+v);
+if(!['full','short','off'].includes(app.cfg.path))app.cfg.path=['full','short','off'].includes(S.preview)?S.preview:'full'; // the old personal setting seeds it once
+segHandler('#cfgMode','mode',v=>v);segHandler('#cfgLives','lives',v=>+v);segHandler('#cfgTimer','timer',v=>+v);segHandler('#cfgDiff','diff',v=>v);segHandler('#cfgSize','size',v=>v);segHandler('#cfgChaos','chaos',v=>+v);segHandler('#cfgFF','ff',v=>+v);segHandler('#cfgIce','ice',v=>+v);segHandler('#cfgPath','path',v=>v);
 $('#plist').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const id=+b.dataset.rm;app.bots=app.bots.filter(x=>x.id!==id);reconcileRoster();renderLobby();});
 function addBot(){if(app.roster.length>=8)return;const used=new Set(app.roster.map(r=>r.color)),usedN=new Set(app.roster.map(r=>r.name));
   app.bots.push({id:app.nextId++,name:BOTN.find(n=>!usedN.has(n))||'Bot',color:COLORS.find(c=>!used.has(c))||pick(COLORS),skin:pick(SKINS),owner:'bot',li:0,bot:true});reconcileRoster();}
@@ -2234,12 +2236,12 @@ function syncSettingsUI(){
   $('#sSfx').value=S.sfx;$('#oSfx').textContent=S.sfx+'%';$('#sMusic').value=S.music;$('#oMusic').textContent=S.music+'%';
   $('#sCrt').checked=S.crt;$('#sTags').checked=S.tags;$('#sComic').checked=S.comic;$('#sTalk').checked=S.talk;$('#sVibe').checked=S.vibe;
   const seg=(id,v)=>{for(const b of $(id).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.v===String(v)));};
-  seg('#sGore',S.gore);seg('#sPreview',S.preview);seg('#sParticles',S.particles);seg('#sShake',S.shake);seg('#sPalette',S.palette);seg('#sTouch',S.touch);seg('#sHalo',S.halo?1:0);
+  seg('#sGore',S.gore);seg('#sParticles',S.particles);seg('#sShake',S.shake);seg('#sPalette',S.palette);seg('#sTouch',S.touch);seg('#sHalo',S.halo?1:0);
 }
-if(!PAL[S.palette])S.palette='classic';if(!['full','short','off'].includes(S.preview))S.preview='full';
+if(!PAL[S.palette])S.palette='classic';
 syncSettingsUI();
 const setSeg=(id,key,conv)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S[key]=conv(b.dataset.v);saveS();syncSettingsUI();});
-setSeg('#sGore','gore',v=>+v);setSeg('#sHalo','halo',v=>v==='1');setSeg('#sPreview','preview',v=>v);setSeg('#sParticles','particles',v=>+v);setSeg('#sShake','shake',v=>+v);setSeg('#sPalette','palette',v=>v);setSeg('#sTouch','touch',v=>v);
+setSeg('#sGore','gore',v=>+v);setSeg('#sHalo','halo',v=>v==='1');setSeg('#sParticles','particles',v=>+v);setSeg('#sShake','shake',v=>+v);setSeg('#sPalette','palette',v=>v);setSeg('#sTouch','touch',v=>v);
 $('#sPixel').addEventListener('input',e=>{S.pixel=clamp(+e.target.value,1,6);saveS();syncSettingsUI();});
 $('#sSfx').addEventListener('input',e=>{S.sfx=+e.target.value;saveS();syncSettingsUI();audioInit();audioVol();});
 $('#sSfx').addEventListener('change',()=>play('bonk'));
