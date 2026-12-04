@@ -1,0 +1,22 @@
+# Posts the newest CHANGELOG.md entry to the Discord updates channel whenever the changelog changes on main.
+# Needs the webhook URL in the repository secret DISCORD_WEBHOOK (Settings > Secrets and variables > Actions).
+name: Post changelog to Discord
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Post the newest entry
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: python3 .github/scripts/post-changelog.py

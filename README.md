@@ -38,6 +38,12 @@ After changing `arcade.html`, `standalone-net.js` or a game, rebuild:
 python3 build-standalone.py
 ```
 
+## Changelog and Discord
+
+Every update gets an entry at the top of [`CHANGELOG.md`](CHANGELOG.md). When a change to that file reaches `main`, a GitHub Action posts the newest entry to the Discord updates channel.
+
+The Discord webhook URL is a secret, so it lives in the repository secret `DISCORD_WEBHOOK` (Settings → Secrets and variables → Actions), never in the code. Until that secret is set, the action just skips posting.
+
 ## Adding a game
 
 1. Put the game's HTML in `games/`, with the same bridge script the other games have right after `<body>`.
